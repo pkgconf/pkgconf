@@ -498,7 +498,6 @@ spdxtool_serialize_array_add_object(spdxtool_serialize_array_t *array, spdxtool_
 	if (!ret)
 	{
 		// Since we take possession of the pointer unconditionally, clean up.
-		spdxtool_serialize_object_list_free(value);
 		return NULL;
 	}
 
@@ -528,7 +527,6 @@ spdxtool_serialize_array_add_array(spdxtool_serialize_array_t *array, spdxtool_s
 	if (!ret)
 	{
 		// Since we take possession of the pointer unconditionally, clean up.
-		spdxtool_serialize_array_free(value);
 		return NULL;
 	}
 
