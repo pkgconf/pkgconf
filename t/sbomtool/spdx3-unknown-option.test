@@ -1,0 +1,3 @@
+Tool: sbomtool
+ToolArgs: --sbom-format=spdx3 --disable-license --bogus-option
+ExpectedExitCode: 1
