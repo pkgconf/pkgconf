@@ -21,6 +21,8 @@
 #include "cyclonedx/metadata.h"
 #include "cyclonedx/dependencies.h"
 #include "cyclonedx/structure.h"
+#include "spdx3/structure.h"
+#include "spdx3/software.h"
 #include "util.h"
 
 #define PKG_VERSION			(((uint64_t) 1) << 1)
@@ -34,7 +36,8 @@
 typedef enum
 {
 	SBOMTOOL_FORMAT_UNKNOWN = -1,
-	SBOMTOOL_FORMAT_CYCLONEDX = 1
+	SBOMTOOL_FORMAT_CYCLONEDX = 1,
+	SBOMTOOL_FORMAT_SPDX3
 } sbomtool_format_t;
 
 static int maximum_traverse_depth = 2000;
@@ -98,13 +101,14 @@ usage(void)
 	printf("  --agent-name                      Set agent name [default: 'Default']\n");
 	printf("  --agent-url                       Set agent URL [default: '%s']\n", SBOMTOOL_URL_DEFAULT);
 	printf("  --creation-time                   Use string as creation time (Should be in ISO8601 format) [default: current time]\n");
+	printf("  --creation-id                     Change Creation ID in SDPX Lite 3.0.1 [default: _:creationinfo_1]\n");
 	printf("  --define-variable=varname=value   define variable global 'varname' as 'value'\n");
 	printf("  --enable-tool-name                Add tool name to SBOM");
 	printf("  --help                            This message\n");
 	printf("  --output FILE                     Output SBOM data to file\n");
 	printf("  --sbom-base-id URL                Use string as base of SBOM IDs [default: %s]\n", SBOMTOOL_URL_DEFAULT);
 	if (!strncmp(app_name, "sbomtool", 8))
-		printf("  --sbom-format URL                 Use SBOM format. Current supported formats cyclonedx [default: cyclonedx]\n");
+		printf("  --sbom-format URL                 Use SBOM format. Current supported formats cyclonedx and spdx3 [default: cyclonedx]\n");
 	printf("  --sbom-license SPDX license id    Use this SPDX license id as SBOM license [default: %s]", SBOMTOOL_LICENSE_DEFAULT);
 	printf("  --sbom-version NUM                Use this as SBOM version number. Value must be greater or equal to 1. [default: 1]\n");
 	printf("  --use-uri                         Use URIs not URLs as SPDX ID (It will use ':' as separator not '/' character)\n");
@@ -136,7 +140,9 @@ main(int argc, char *argv[])
 	long sbom_version = 1;
 	const char *sbom_license = SBOMTOOL_LICENSE_DEFAULT;
 	sbomtool_format_t sbom_format = SBOMTOOL_FORMAT_CYCLONEDX;
-
+	sbomtool_spdx3_document_t spdx_document;
+	pkgconfcli_serialize_value_t *sbom_doc = NULL;
+	const char *creation_id = NULL;
 	bool is_tool = false;
 	bool is_license = true;
 	bool is_format = false;
@@ -150,6 +156,12 @@ main(int argc, char *argv[])
 		sbom_format = SBOMTOOL_FORMAT_CYCLONEDX;
 		is_format = true;
 	}
+	else if (!strncmp(pkgconf_path_find_basename(argv[0]), "spdxtool", 7))
+	{
+		app_name = pkgconf_path_find_basename(argv[0]);
+		sbom_format = SBOMTOOL_FORMAT_SPDX3;
+		is_format = true;
+	}
 	else if (strncmp(pkgconf_path_find_basename(argv[0]), "sbomtool", 8))
 		return EXIT_FAILURE;
 
@@ -159,12 +171,14 @@ main(int argc, char *argv[])
 		{ "agent-name", required_argument, NULL, 100, },
 		{ "agent-url", required_argument, NULL, 101, },
 		{ "creation-time", required_argument, NULL, 102, },
+		{ "creation-id", required_argument, NULL, 112, },
 		{ "define-variable", required_argument, NULL, 103, },
 		{ "disable-license", no_argument, NULL, 104},
 		{ "enable-tool-name", no_argument, NULL, 105},
 		{ "help", no_argument, &want_flags, PKG_HELP, },
 		{ "output", required_argument, NULL, 106, },
 		{ "sbom-base-id", required_argument, NULL, 107, },
+		{ "spdx-base-id", required_argument, NULL, 107, },
 		{ "sbom-format", required_argument, NULL, 108, },
 		{ "sbom-license", required_argument, NULL, 109, },
 		{ "sbom-version", required_argument, NULL, 110, },
@@ -211,6 +225,8 @@ main(int argc, char *argv[])
 			{
 				if (!strncmp(pkgconfcli_optarg, "cyclonedx", 9))
 					sbom_format = SBOMTOOL_FORMAT_CYCLONEDX;
+				else if (!strncmp(pkgconfcli_optarg, "spdx3", 5))
+					sbom_format = SBOMTOOL_FORMAT_SPDX3;
 				else
 				{
 					pkgconf_output_file_fmt(stderr, "SBOM output format incorrect '%s'. It can be: cyclonedx", pkgconfcli_optarg);
@@ -222,8 +238,6 @@ main(int argc, char *argv[])
 				pkgconf_output_file_fmt(stderr, "Can't set SBOM format! Use 'sbomtool' if you want to use another SBOM format");
 				return EXIT_FAILURE;
 			}
-
-			sbom_id_base = pkgconfcli_optarg;
 			break;
 		case 109:
 			sbom_license = pkgconfcli_optarg;
@@ -247,6 +261,14 @@ main(int argc, char *argv[])
 				sbom_id_base = SBOMTOOL_URI_DEFAULT;
 			colon_sep = true;
 			break;
+		case 112:
+			creation_id = pkgconfcli_optarg;
+			if (sbom_format == SBOMTOOL_FORMAT_CYCLONEDX)
+			{
+				pkgconf_output_file_fmt(stderr, "This option only available on SDPX Lite 3.0.1");
+				return EXIT_FAILURE;
+			}
+			break;
 		case '?':
 		case ':':
 			return EXIT_FAILURE;
@@ -255,14 +277,19 @@ main(int argc, char *argv[])
 		}
 	}
 
-	/* As currently there is only CycloneDX this not used yet! */
-	(void) sbom_format;
+	/* Make sure that all pointers are NULL in start witn memsetting then to 0x00
+	 * without this it will crass on free at then end
+	 */
+	memset(&spdx_document, 0x00, sizeof(sbomtool_spdx3_document_t));
 
 	if (!agent_name)
 		agent_name = "Default";
 
 	if (!agent_url)
 		agent_url = SBOMTOOL_URL_DEFAULT;
+
+	if (!creation_id)
+		creation_id = "_:creationinfo_1";
 
 	pkgconf_client_options_t client_options =
 	{
@@ -329,42 +356,138 @@ main(int argc, char *argv[])
 	sbomtool_util_set_uri_separator_colon(&pkg_client, colon_sep);
 	sbomtool_util_set_sbom_license(&pkg_client, sbom_license);
 
-	/* Create new CycloneDX document */
-	pkgconfcli_serialize_value_t *sbom_doc = sbomtool_cyclonedx_structure_new(&pkg_client, sbom_version);
-
-	if (!sbom_doc)
+	if (sbom_format == SBOMTOOL_FORMAT_CYCLONEDX)
 	{
-		ret = EXIT_FAILURE;
-		goto out;
+		sbom_doc = sbomtool_cyclonedx_structure_new(&pkg_client, sbom_version);
+
+		if (!sbomtool_cyclonedx_structure_add_metadata(&pkg_client, sbom_doc, creation_time, agent_name, agent_url, is_tool))
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		if (is_license)
+		{
+			/* Add serialized license array to metadata */
+			if (!sbomtool_cyclonedx_structure_add_license(&pkg_client, sbom_doc))
+			{
+				ret = EXIT_FAILURE;
+				goto out;
+			}
+		}
+
+		int eflag = pkgconf_pkg_traverse(&pkg_client, &world, sbomtool_cyclonedx_component_add_package, sbom_doc, 2000, 0);
+
+		if (eflag != PKGCONF_PKG_ERRF_OK)
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
 	}
-
-	/* Add serialized metadata object to CycloneDX document */
-	if (!sbomtool_cyclonedx_structure_add_metadata(&pkg_client, sbom_doc, creation_time, agent_name, agent_url, is_tool))
+	else if (sbom_format == SBOMTOOL_FORMAT_SPDX3)
 	{
-		ret = EXIT_FAILURE;
-		goto out;
-	}
+		spdx_document.creation_info_id = creation_id;
+		spdx_document.timestamp = creation_time;
+		spdx_document.agent_name = agent_name;
 
-	if (is_license)
-	{
-		/* Add serialized license array to metadata */
-		if (!sbomtool_cyclonedx_structure_add_license(&pkg_client, sbom_doc))
+		if (is_license)
+			spdx_document.data_license = sbom_license;
+
+		sbom_doc = sbomtool_spdx3_structure_new(&pkg_client, &spdx_document, is_tool);
+
+		if (!sbom_doc)
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		spdx_document.relationships = pkgconfcli_serialize_array_new();
+
+		if (!spdx_document.relationships)
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		spdx_document.licenses = pkgconfcli_serialize_array_new();
+
+		if (!spdx_document.licenses)
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		spdx_document.packages = pkgconfcli_serialize_array_new();
+
+		if (!spdx_document.packages)
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		spdx_document.software_sbom = pkgconfcli_serialize_array_new();
+
+		if (!spdx_document.software_sbom)
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		spdx_document.maintainers = pkgconfcli_serialize_array_new();
+
+		if (!spdx_document.maintainers)
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		int eflag = pkgconf_pkg_traverse(&pkg_client, &world, sbomtool_spdx3_software_add_package,  &spdx_document, 2000, 0);
+
+		if (eflag != PKGCONF_PKG_ERRF_OK)
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		if (!pkgconfcli_serialize_array_append_move(spdx_document.maintainers, spdx_document.graph))
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		if (!pkgconfcli_serialize_array_append_move(spdx_document.licenses, spdx_document.graph))
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		if (!pkgconfcli_serialize_array_append_move(spdx_document.software_sbom, spdx_document.graph))
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		if (!pkgconfcli_serialize_array_append_move(spdx_document.packages, spdx_document.graph))
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		if (!pkgconfcli_serialize_array_append_move(spdx_document.relationships, spdx_document.graph))
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
+
+		if (!pkgconfcli_serialize_array_add_take(spdx_document.graph, spdx_document.sbom_document))
 		{
 			ret = EXIT_FAILURE;
 			goto out;
 		}
 	}
 
-	/* Traverse thru pkgs and add serialized CycloneDX package objects to document */
-	int eflag = pkgconf_pkg_traverse(&pkg_client, &world, sbomtool_cyclonedx_component_add_package, sbom_doc, 2000, 0);
-	if (eflag != PKGCONF_PKG_ERRF_OK)
-	{
-		ret = EXIT_FAILURE;
-		goto out;
-	}
 	pkgconf_buffer_t buffer = PKGCONF_BUFFER_INITIALIZER;
 	bool bool_ret = pkgconfcli_serialize_value_to_buf(&buffer, sbom_doc, 0);
-	pkgconfcli_serialize_value_free(sbom_doc);
 
 	if (bool_ret)
 	{
@@ -380,6 +503,13 @@ main(int argc, char *argv[])
 	ret = EXIT_SUCCESS;
 
 out:
+	pkgconfcli_serialize_value_free(sbom_doc);
+	free(spdx_document.relationships);
+	free(spdx_document.licenses);
+	free(spdx_document.software_sbom);
+	free(spdx_document.packages);
+	free(spdx_document.maintainers);
+
 	pkgconf_solution_free(&pkg_client, &world);
 	pkgconf_queue_free(&pkgq);
 	pkgconf_cross_personality_deinit(personality);
