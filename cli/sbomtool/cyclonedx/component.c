@@ -146,7 +146,7 @@ err:
 /*
 * !doc
 *
-* .. c:function:: bool  sbomtool_cyclondex_component_add_license(pkgconf_client_t *client, pkgconfcli_serialize_array_t *licenses, const char *id)
+* .. c:function:: bool  sbomtool_cyclonedx_component_add_license(pkgconf_client_t *client, pkgconfcli_serialize_array_t *licenses, const char *id)
 *
 *    Add license to component object (.components.component.licenses)
 *
@@ -156,7 +156,7 @@ err:
 *    :return: pkgconfcli_serialize_value_t * representing the component object.
 */
 bool
-sbomtool_cyclondex_component_add_license(pkgconf_client_t *client, pkgconfcli_serialize_array_t *licenses, const char *id)
+sbomtool_cyclonedx_component_add_license(pkgconf_client_t *client, pkgconfcli_serialize_array_t *licenses, const char *id)
 {
 	if (!client || !licenses || !id)
 		return false;
@@ -189,7 +189,7 @@ err:
 	pkgconfcli_serialize_object_list_free(object_list);
 	pkgconfcli_serialize_object_list_free(object_license_list);
 
-	pkgconf_error(client, "sbomtool_cyclondex_component_add_license: out of memory");
+	pkgconf_error(client, "sbomtool_cyclonedx_component_add_license: out of memory");
 	return false;
 
 }
@@ -197,7 +197,7 @@ err:
 /*
 * !doc
 *
-* .. c:function:: bool sbomtool_cyclondex_component_add_externalReference(pkgconf_client_t *client, pkgconfcli_serialize_array_t *ext_ref, cyclonedx_component_ext_t type, const char *url)
+* .. c:function:: bool sbomtool_cyclonedx_component_add_externalReference(pkgconf_client_t *client, pkgconfcli_serialize_array_t *ext_ref, cyclonedx_component_ext_t type, const char *url)
 *
 *    Create external references (mainly in .components.component.externalReferences)
 *
@@ -212,7 +212,7 @@ err:
 *    :return: pkgconfcli_serialize_value_t * representing the component object.
 */
 bool
-sbomtool_cyclondex_component_add_externalReference(pkgconf_client_t *client, pkgconfcli_serialize_array_t *ext_ref, cyclonedx_component_ext_t type, const char *url)
+sbomtool_cyclonedx_component_add_externalReference(pkgconf_client_t *client, pkgconfcli_serialize_array_t *ext_ref, cyclonedx_component_ext_t type, const char *url)
 {
 	if (!client || !ext_ref || !url)
 		return false;
@@ -386,7 +386,7 @@ sbomtool_cyclondex_component_add_externalReference(pkgconf_client_t *client, pkg
 err:
 	pkgconfcli_serialize_object_list_free(object_list);
 
-	pkgconf_error(client, "sbomtool_cyclondex_component_add_externalReference: out of memory");
+	pkgconf_error(client, "sbomtool_cyclonedx_component_add_externalReference: out of memory");
 	return false;
 
 }
@@ -394,7 +394,7 @@ err:
 /*
  * !doc
  *
- * .. c:function:: bool sbomtool_cyclondex_component_add_author(pkgconf_client_t *client, pkgconfcli_serialize_array_t *authors, const char *name, const char *email, const char *phone)
+ * .. c:function:: bool sbomtool_cyclonedx_component_add_author(pkgconf_client_t *client, pkgconfcli_serialize_array_t *authors, const char *name, const char *email, const char *phone)
  *
  *    Add author to component (.components.componen.authors)
  *
@@ -406,7 +406,7 @@ err:
  *    :return: True if everything goes fine false if not
  */
 bool
-sbomtool_cyclondex_component_add_author(pkgconf_client_t *client, pkgconfcli_serialize_array_t *authors, const char *name, const char *email, const char *phone)
+sbomtool_cyclonedx_component_add_author(pkgconf_client_t *client, pkgconfcli_serialize_array_t *authors, const char *name, const char *email, const char *phone)
 {
 	(void) email;
 	(void) phone;
@@ -434,14 +434,14 @@ sbomtool_cyclondex_component_add_author(pkgconf_client_t *client, pkgconfcli_ser
 
 err:
 	pkgconfcli_serialize_object_list_free(object_list);
-	pkgconf_error(client, "sbomtool_cyclondex_component_add_maintainer: out of memory");
+	pkgconf_error(client, "sbomtool_cyclonedx_component_add_maintainer: out of memory");
 	return false;
 }
 
 /*
  * !doc
  *
- * .. c:function:: void sbomtool_cyclondex_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t *pkg, void *ptr, unsigned int iter_flags)
+ * .. c:function:: void sbomtool_cyclonedx_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t *pkg, void *ptr, unsigned int iter_flags)
  *
  *    This should be passed to package traverse function as callback.
  *
@@ -451,7 +451,7 @@ err:
  *    :param onst char *iter_flags: Flags which are passed to function
  */
 void
-sbomtool_cyclondex_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t *pkg, void *ptr, unsigned int iter_flags)
+sbomtool_cyclonedx_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t *pkg, void *ptr, unsigned int iter_flags)
 {
 	(void) iter_flags;
 	pkgconf_node_t *iter = NULL;
@@ -498,11 +498,11 @@ sbomtool_cyclondex_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t
 		goto err;
 
 	if (pkg->url)
-		if (!sbomtool_cyclondex_component_add_externalReference(client, pkgconfcli_serialize_value_get_array(ext_ref), CYCLONEX_COMPONENT_EXT_WEBSITE, pkg->url))
+		if (!sbomtool_cyclonedx_component_add_externalReference(client, pkgconfcli_serialize_value_get_array(ext_ref), CYCLONEX_COMPONENT_EXT_WEBSITE, pkg->url))
 			goto err;
 
 	if (pkg->source)
-		if (!sbomtool_cyclondex_component_add_externalReference(client, pkgconfcli_serialize_value_get_array(ext_ref), CYCLONEX_COMPONENT_EXT_SOURCE_DISTRIBUTION, pkg->source))
+		if (!sbomtool_cyclonedx_component_add_externalReference(client, pkgconfcli_serialize_value_get_array(ext_ref), CYCLONEX_COMPONENT_EXT_SOURCE_DISTRIBUTION, pkg->source))
 			goto err;
 
 	if (!component_copyright_lines_to_object(pkgconfcli_serialize_value_get_object(component), &pkg->copyright))
@@ -518,7 +518,7 @@ sbomtool_cyclondex_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t
 		if (!pkgconfcli_serialize_object_add_array(pkgconfcli_serialize_value_get_object(component), "authors", authors))
 			goto err;
 
-		if (!sbomtool_cyclondex_component_add_author(client, authors, pkg->maintainer, "", ""))
+		if (!sbomtool_cyclonedx_component_add_author(client, authors, pkg->maintainer, "", ""))
 			goto err;
 	}
 
@@ -531,7 +531,7 @@ sbomtool_cyclondex_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t
 		const pkgconf_license_t *license = iter->data;
 		if (license->type == PKGCONF_LICENSE_EXPRESSION)
 		{
-			if (!sbomtool_cyclondex_component_add_license(client, pkgconfcli_serialize_value_get_array(licenses), license->data))
+			if (!sbomtool_cyclonedx_component_add_license(client, pkgconfcli_serialize_value_get_array(licenses), license->data))
 				goto err;
 		}
 	}
