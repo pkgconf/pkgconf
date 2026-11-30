@@ -51,7 +51,7 @@ n CycloneDX SBOM it appears in .metadata.manufacturer.name. Default is 'Default'
 Set agent url-property
 in CycloneDX SBOM it appears in .metadata.manufacturer.url. Default is 'https://github.com/pkgconf/pkgconf'
 .It Fl -creation-time
-Set timestamp-property time in .metadata.timestammp.
+Set timestamp-property time in .metadata.timestammp..
 SPDX documentation recommends using ISO 8601-formatted time which is: YYYY-MM-DDThh:mm:ssZ.
 Default is document creation time.
 This takes precedence over the
@@ -65,7 +65,7 @@ as
 Variables are used in query output, and some modules' results may change based
 on the presence of a variable definition.
 .It Fl -enable-tool-name
-Enable tool name in SBOM
+Enable tool name in SBOM.
 In default tool name is not added.
 .It Fl -output
 File to output.
@@ -75,13 +75,13 @@ Base ID for creating ID's in SBOM document.
 Default is: 'https://github.com/pkgconf/pkgconf'
 .It Fl -sbom-format
 Currently does nothing.
-.It Fl -sbom-uri
-Use URI style notation (like: pkgconf:id:other_id) when creating IDs.
-Default after this: 'pkgconf'
 .It Fl -sbom-version
 CycloneDX documentation says every time SBOM is updated version should
 be updated. Default is 1 and it can't be string or negative number
 otherwise sbomtool exits with failure.
+.It Fl -use-uri
+Use URI style notation (like: pkgconf:id:other_id) when creating IDs.
+Default after this: 'pkgconf'
 .El
 .Sh ENVIRONMENT
 .Bl -tag -width indent
