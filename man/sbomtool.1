@@ -64,6 +64,9 @@ as
 .Ar value .
 Variables are used in query output, and some modules' results may change based
 on the presence of a variable definition.
+.It Fl -disable-license
+Disable adding license to SBOM metadata.
+In default license is added and default is CC0-1.0.
 .It Fl -enable-tool-name
 Enable tool name in SBOM.
 In default tool name is not added.
@@ -75,6 +78,8 @@ Base ID for creating ID's in SBOM document.
 Default is: 'https://github.com/pkgconf/pkgconf'
 .It Fl -sbom-format
 Currently does nothing.
+.It Fl -sbom-license
+Change default licese to parameters SPDX short license ID one.
 .It Fl -sbom-version
 CycloneDX documentation says every time SBOM is updated version should
 be updated. Default is 1 and it can't be string or negative number
