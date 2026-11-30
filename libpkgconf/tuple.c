@@ -133,7 +133,7 @@ out:
 static char *
 dequote(const char *value)
 {
-	char *buf = calloc(1, (strlen(value) + 1) * 2);
+	char *buf = calloc(1, strlen(value) + 1);
 	char *bptr = buf;
 	const char *i;
 	char quote = 0;
