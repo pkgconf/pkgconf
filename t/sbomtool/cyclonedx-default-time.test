@@ -1,5 +1,5 @@
 Tool: sbomtool
-ToolArgs: test3
+ToolArgs: --disable-license test3
 Environment: PKG_CONFIG_PATH=%TEST_FIXTURES_DIR%/lib-sbom
 ExpectedStdout: "type": "application"
 MatchStdout: Partial

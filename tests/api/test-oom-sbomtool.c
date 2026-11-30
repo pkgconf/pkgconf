@@ -105,6 +105,15 @@ test_oom_cyclonedx_structure_add_metadata(void)
 	pkgconfcli_serialize_value_free(sbom_doc);
 }
 
+static void
+test_oom_cyclonedx_structure_add_license(void)
+{
+	pkgconfcli_serialize_value_t *sbom_doc = sbomtool_cyclonedx_structure_new(g_client, 1);
+
+	OOM_TEST_BOOL(sbomtool_cyclonedx_structure_add_license(g_client, sbom_doc));
+	pkgconfcli_serialize_value_free(sbom_doc);
+}
+
 /*
  * =========================
  * Check component functions
@@ -167,6 +176,7 @@ main(int argc, const char **argv)
 	TEST_RUN(basename, test_oom_util_escape_copyright_lines);
 	TEST_RUN(basename, test_oom_cyclonedx_structure_new);
 	TEST_RUN(basename, test_oom_cyclonedx_structure_add_metadata);
+	TEST_RUN(basename, test_oom_cyclonedx_structure_add_license);
 	TEST_RUN(basename, test_oom_cyclonedx_component_new);
 	TEST_RUN(basename, test_oom_cyclonedx_license);
 	TEST_RUN(basename, test_oom_cyclonedx_author);
