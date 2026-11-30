@@ -333,7 +333,7 @@ main(int argc, char *argv[])
 	}
 
 	/* Traverse thru pkgs and add serialized CycloneDX package objects to document */
-	int eflag = pkgconf_pkg_traverse(&pkg_client, &world, sbomtool_cyclondex_component_add_package, sbom_doc, 2000, 0);
+	int eflag = pkgconf_pkg_traverse(&pkg_client, &world, sbomtool_cyclonedx_component_add_package, sbom_doc, 2000, 0);
 	if (eflag != PKGCONF_PKG_ERRF_OK)
 	{
 		ret = EXIT_FAILURE;

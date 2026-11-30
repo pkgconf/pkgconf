@@ -89,16 +89,16 @@ pkgconfcli_serialize_value_t *
 sbomtool_cyclonedx_component_new(pkgconf_client_t *client, cyclonedx_component_type_t type, const char *name, const char *version, bool additional);
 
 bool
-sbomtool_cyclondex_component_add_license(pkgconf_client_t *client, pkgconfcli_serialize_array_t *licenses, const char *id);
+sbomtool_cyclonedx_component_add_license(pkgconf_client_t *client, pkgconfcli_serialize_array_t *licenses, const char *id);
 
 bool
-sbomtool_cyclondex_component_add_externalReference(pkgconf_client_t *client, pkgconfcli_serialize_array_t *ext_ref, cyclonedx_component_ext_t type, const char *ref);
+sbomtool_cyclonedx_component_add_externalReference(pkgconf_client_t *client, pkgconfcli_serialize_array_t *ext_ref, cyclonedx_component_ext_t type, const char *ref);
 
 bool
-sbomtool_cyclondex_component_add_author(pkgconf_client_t *client, pkgconfcli_serialize_array_t *maintainers, const char *name, const char *email, const char *phone);
+sbomtool_cyclonedx_component_add_author(pkgconf_client_t *client, pkgconfcli_serialize_array_t *maintainers, const char *name, const char *email, const char *phone);
 
 void
-sbomtool_cyclondex_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t *pkg, void *ptr, unsigned int iter_flags);
+sbomtool_cyclonedx_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t *pkg, void *ptr, unsigned int iter_flags);
 
 #ifdef __cplusplus
 }

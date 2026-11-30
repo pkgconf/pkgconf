@@ -166,13 +166,13 @@ sbomtool_cyclonedx_metadata_add_tools(pkgconf_client_t *client, pkgconfcli_seria
 	if (!ext_array)
 		goto err;
 
-	if (!sbomtool_cyclondex_component_add_externalReference(client, ext_array, CYCLONEX_COMPONENT_EXT_VCS, "https://github.com/pkgconf/pkgconf"))
+	if (!sbomtool_cyclonedx_component_add_externalReference(client, ext_array, CYCLONEX_COMPONENT_EXT_VCS, "https://github.com/pkgconf/pkgconf"))
 		goto err;
 
-	if (!sbomtool_cyclondex_component_add_externalReference(client, ext_array, CYCLONEX_COMPONENT_EXT_ISSUE_TRACKER, "https://github.com/pkgconf/pkgconf/issues"))
+	if (!sbomtool_cyclonedx_component_add_externalReference(client, ext_array, CYCLONEX_COMPONENT_EXT_ISSUE_TRACKER, "https://github.com/pkgconf/pkgconf/issues"))
 		goto err;
 
-	if (!sbomtool_cyclondex_component_add_externalReference(client, ext_array, CYCLONEX_COMPONENT_EXT_MAILING_LIST, "https://lists.sr.ht/~kaniini/pkgconf"))
+	if (!sbomtool_cyclonedx_component_add_externalReference(client, ext_array, CYCLONEX_COMPONENT_EXT_MAILING_LIST, "https://lists.sr.ht/~kaniini/pkgconf"))
 		goto err;
 
 	if (!pkgconfcli_serialize_object_add_array(object_list, "externalReferences", ext_array))
