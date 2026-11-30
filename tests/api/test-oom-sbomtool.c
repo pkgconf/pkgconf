@@ -97,7 +97,7 @@ test_oom_cyclonedx_license(void)
 {
 	pkgconfcli_serialize_array_t *test_a = pkgconfcli_serialize_array_new();
 
-	OOM_TEST_BOOL(sbomtool_cyclondex_component_add_license(g_client, test_a, "BSD-2-Clause"));
+	OOM_TEST_BOOL(sbomtool_cyclonedx_component_add_license(g_client, test_a, "BSD-2-Clause"));
 
 	pkgconfcli_serialize_array_free(test_a);
 }
@@ -107,7 +107,7 @@ test_oom_cyclonedx_author(void)
 {
 	pkgconfcli_serialize_array_t *test_a = pkgconfcli_serialize_array_new();
 
-	OOM_TEST_BOOL(sbomtool_cyclondex_component_add_author(g_client, test_a, "test", "test@test.com", "+123123123"));
+	OOM_TEST_BOOL(sbomtool_cyclonedx_component_add_author(g_client, test_a, "test", "test@test.com", "+123123123"));
 
 	pkgconfcli_serialize_array_free(test_a);
 }
