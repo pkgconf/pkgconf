@@ -44,6 +44,9 @@ sbomtool_util_get_sbom_version(pkgconf_client_t *client);
 void
 sbomtool_util_set_sbom_license(pkgconf_client_t *client, const char *sbom_license);
 
+const char *
+sbomtool_util_get_sbom_license(pkgconf_client_t *client);
+
 char *
 sbomtool_util_get_sbom_id_int(pkgconf_client_t *client, const char *part);
 

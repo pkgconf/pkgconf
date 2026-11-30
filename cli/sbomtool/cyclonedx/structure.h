@@ -27,6 +27,10 @@ sbomtool_cyclonedx_structure_new(pkgconf_client_t *client, int numversion);
 bool
 sbomtool_cyclonedx_structure_add_metadata(pkgconf_client_t *client, pkgconfcli_serialize_value_t *cyclonedx_doc, const char *timestamp, const char *manufacturer_name, const char *manufacturer_url, bool add_tool);
 
+bool
+sbomtool_cyclonedx_structure_add_license(pkgconf_client_t *client, pkgconfcli_serialize_value_t *cyclonedx_doc);
+
+
 #ifdef __cplusplus
 }
 #endif
