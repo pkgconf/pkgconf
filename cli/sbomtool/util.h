@@ -62,6 +62,10 @@ sbomtool_util_string_correction(char *str);
 char *
 sbomtool_util_tuple_lookup(pkgconf_client_t *client, pkgconf_list_t *vars, const char *key);
 
+char *
+sbomtool_util_escape_copyright_lines(const pkgconf_list_t *copyright_lines);
+
+
 #ifdef __cplusplus
 }
 #endif

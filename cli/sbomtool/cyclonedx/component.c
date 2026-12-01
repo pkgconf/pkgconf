@@ -13,30 +13,6 @@
 #include "dependencies.h"
 #include "util.h"
 
-static bool
-component_copyright_lines_to_object(pkgconfcli_serialize_object_list_t *object_list, const pkgconf_list_t *copyright_lines)
-{
-	pkgconf_buffer_t copyright_buf = PKGCONF_BUFFER_INITIALIZER;
-	const pkgconf_node_t *node;
-
-	if (copyright_lines->head == NULL)
-		return true;
-
-	PKGCONF_FOREACH_LIST_ENTRY(copyright_lines->head, node)
-	{
-		const pkgconf_bufferset_t *set = node->data;
-		if (!pkgconf_buffer_join(&copyright_buf, '\n', pkgconf_buffer_str_or_empty(&set->buffer), NULL))
-		{
-			pkgconf_buffer_finalize(&copyright_buf);
-			return false;
-		}
-	}
-
-	bool ok = pkgconfcli_serialize_object_add_string(object_list, "copyright", pkgconf_buffer_str_or_empty(&copyright_buf)) != NULL;
-	pkgconf_buffer_finalize(&copyright_buf);
-	return ok;
-}
-
 /*
 * !doc
 *
@@ -473,6 +449,7 @@ sbomtool_cyclondex_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t
 	pkgconfcli_serialize_value_t *dependency_depends_on = NULL;
 	pkgconfcli_serialize_array_t *authors = NULL;
 	char *dep_id = NULL;
+	char *copyright = NULL;
 
 	bool add_depens = false;
 
@@ -505,8 +482,22 @@ sbomtool_cyclondex_component_add_package(pkgconf_client_t *client, pkgconf_pkg_t
 		if (!sbomtool_cyclondex_component_add_externalReference(client, pkgconfcli_serialize_value_get_array(ext_ref), CYCLONEX_COMPONENT_EXT_SOURCE_DISTRIBUTION, pkg->source))
 			goto err;
 
-	if (!component_copyright_lines_to_object(pkgconfcli_serialize_value_get_object(component), &pkg->copyright))
-		goto err;
+	if (pkg->copyright.head)
+	{
+		copyright = sbomtool_util_escape_copyright_lines(&pkg->copyright);
+
+		if (!copyright)
+			goto err;
+
+		if (!pkgconfcli_serialize_object_add_string(pkgconfcli_serialize_value_get_object(component), "copyright", copyright))
+		{
+			copyright = NULL;
+			goto err;
+		}
+
+		free(copyright);
+		copyright = NULL;
+	}
 
 	if (pkg->maintainer != NULL)
 	{
@@ -601,5 +592,6 @@ err:
 	pkgconfcli_serialize_value_free(component);
 	pkgconfcli_serialize_value_free(dependency);
 	free(dep_id);
+	free(copyright);
 
 }

@@ -423,3 +423,28 @@ sbomtool_util_tuple_lookup(pkgconf_client_t *client, pkgconf_list_t *vars, const
 
 	return pkgconf_buffer_freeze(&buf);
 }
+
+char *
+sbomtool_util_escape_copyright_lines(const pkgconf_list_t *copyright_lines)
+{
+	pkgconf_buffer_t copyright_buf = PKGCONF_BUFFER_INITIALIZER;
+	const pkgconf_node_t *node;
+	char *copyright = NULL;
+
+	if (!copyright_lines || !copyright_lines->head)
+		return NULL;
+
+	PKGCONF_FOREACH_LIST_ENTRY(copyright_lines->head, node)
+	{
+		const pkgconf_bufferset_t *set = node->data;
+		if (!pkgconf_buffer_join(&copyright_buf, '\n', pkgconf_buffer_str_or_empty(&set->buffer), NULL))
+		{
+			pkgconf_buffer_finalize(&copyright_buf);
+			return false;
+		}
+	}
+
+	copyright = strdup(pkgconf_buffer_str_or_empty(&copyright_buf));
+	pkgconf_buffer_finalize(&copyright_buf);
+	return copyright;
+}
