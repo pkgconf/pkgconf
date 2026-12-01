@@ -409,6 +409,18 @@ test_api_util_exe = executable('test-api-util',
   build_by_default : false)
 test('api-util', test_api_util_exe)
 
+# Unit test for spdxtool's util uri encode.
+test_api_sbomtool_util_exe = executable('test-api-sbomtool-util',
+  'tests/api/test-sbomtool-util.c',
+  'cli/sbomtool/util.c',
+  windows_manifest,
+  link_with : [libpkgconf, libpkgconfcli],
+  c_args : build_static,
+  include_directories : [include_directories('.', 'tests/api', 'cli/sbomtool', 'cli/libpkgconfcli')],
+  install : false,
+  build_by_default : false)
+test('api-sbomtool-util', test_api_sbomtool_util_exe)
+
 
 # Allocation-failure (OOM) tests.  These drive the shared fuzzer/alloc-inject
 # fault injector through the linker's --wrap, so they are built wherever --wrap
