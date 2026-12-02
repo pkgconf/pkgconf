@@ -60,6 +60,31 @@ test_oom_util_id_int(void)
 	OOM_TEST_PTR(id_str, sbomtool_util_get_sbom_id_int(g_client, "test"), free(id_str));
 }
 
+// Test that num uri's also get escaped
+static void
+test_oom_util_escape_copyright_lines(void)
+{
+	pkgconf_list_t copyright_lines = PKGCONF_LIST_INITIALIZER;
+	pkgconf_buffer_t buf = PKGCONF_BUFFER_INITIALIZER;
+	char *copyright_id = NULL;
+
+	TEST_ASSERT_NULL(sbomtool_util_escape_copyright_lines(NULL));
+	TEST_ASSERT_NULL(sbomtool_util_escape_copyright_lines(&copyright_lines));
+
+	pkgconf_bytecode_eval_str_to_buf(g_client, NULL, "1st copyright", NULL, &buf);
+	pkgconf_bufferset_extend(&copyright_lines, &buf);
+	pkgconf_buffer_finalize(&buf);
+
+	memset(&buf, 0x00, sizeof(pkgconf_buffer_t));
+	pkgconf_bytecode_eval_str_to_buf(g_client, NULL, "2nd copyright", NULL, &buf);
+	pkgconf_bufferset_extend(&copyright_lines, &buf);
+	pkgconf_buffer_finalize(&buf);
+
+	OOM_TEST_PTR(copyright_id, sbomtool_util_escape_copyright_lines(&copyright_lines), free(copyright_id));
+
+	pkgconf_bufferset_free(&copyright_lines);
+}
+
 /*
  * =========================
  * Check structure functions
@@ -139,6 +164,7 @@ main(int argc, const char **argv)
 
 	TEST_RUN(basename, test_oom_util_id_string);
 	TEST_RUN(basename, test_oom_util_id_int);
+	TEST_RUN(basename, test_oom_util_escape_copyright_lines);
 	TEST_RUN(basename, test_oom_cyclonedx_structure_new);
 	TEST_RUN(basename, test_oom_cyclonedx_structure_add_metadata);
 	TEST_RUN(basename, test_oom_cyclonedx_component_new);
