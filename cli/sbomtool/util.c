@@ -233,6 +233,22 @@ sbomtool_util_set_sbom_license(pkgconf_client_t *client, const char *sbom_licens
 /*
  * !doc
  *
+ * .. c:function:: const char *sbomtool_util_get_sbom_license(pkgconf_client_t *client)
+ *
+ *    Get SBOM short SPDX license
+ *
+ *    :param pkgconf_client_t* client: The pkgconf client being accessed.
+ *    :return: Spec version
+ */
+const char *
+sbomtool_util_get_sbom_license(pkgconf_client_t *client)
+{
+	return pkgconf_tuple_find_global(client, "sbom_license");
+}
+
+/*
+ * !doc
+ *
  * .. c:function:: char *sbomtool_util_get_sbom_id_int(pkgconf_client_t *client, char *part)
  *
  *    Get spdxId with current URI.

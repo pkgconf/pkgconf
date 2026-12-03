@@ -8,8 +8,10 @@
  * the FreeBSD Foundation
  */
 
+#include "util.h"
 #include "structure.h"
 #include "metadata.h"
+#include "component.h"
 
 /*
  * !doc
@@ -100,6 +102,57 @@ sbomtool_cyclonedx_structure_add_metadata(pkgconf_client_t *client, pkgconfcli_s
 	return true;
 err:
 	pkgconf_error(client, "sbomtool_cyclonedx_structure_add_metadata: out of memory");
+
+	return false;
+}
+
+/*
+ * !doc
+ *
+ * .. c:function:: bool sbomtool_cyclonedx_structure_add_metadata(pkgconf_client_t *client, pkgconfcli_serialize_value_t *cyclonedx_doc, const char *spdx_license_id)
+ *
+ *    Add .metadata.licenses to CycloneDX doc
+ *    What license covers this SBOM
+ *
+ *    :param pkgconf_client_t *client: Pkgconf Client struct
+ *    :param pkgconfcli_serialize_value_t *cyclonedx_doc: Current revision of document
+ *    :return: pkgconfcli_serialize_value_t * with filled .metadata object
+ */
+bool
+sbomtool_cyclonedx_structure_add_license(pkgconf_client_t *client, pkgconfcli_serialize_value_t *cyclonedx_doc)
+{
+	pkgconfcli_serialize_value_t *metadata = pkgconfcli_serialize_value_object_find(cyclonedx_doc, "metadata");
+	pkgconfcli_serialize_array_t *license_array = NULL;
+	const char *spdx_license_id = NULL;
+
+	if (!metadata || !pkgconfcli_serialize_is_value(metadata, PKGCONFCLI_SERIALIZE_TYPE_OBJECT))
+		return false;
+
+	license_array = pkgconfcli_serialize_array_new();
+
+	if (!license_array)
+		goto err;
+
+	spdx_license_id = sbomtool_util_get_sbom_license(client);
+
+	if (!spdx_license_id)
+		goto err;
+
+	if (!sbomtool_cyclonedx_component_add_license(client, license_array, spdx_license_id))
+		goto err;
+
+	if (!pkgconfcli_serialize_object_add_array(pkgconfcli_serialize_value_get_object(metadata), "licenses", license_array))
+	{
+		license_array = NULL;
+		goto err;
+	}
+
+	return true;
+
+err:
+	pkgconf_error(client, "sbomtool_cyclonedx_structure_add_metadata: out of memory");
+
+	pkgconfcli_serialize_array_free(license_array);
 
 	return false;
 }

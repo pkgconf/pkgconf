@@ -29,6 +29,7 @@
 
 #define SBOMTOOL_URL_DEFAULT "https://github.com/pkgconf/pkgconf"
 #define SBOMTOOL_URI_DEFAULT "github.com:pkgconf:pkgconf"
+#define SBOMTOOL_LICENSE_DEFAULT "CC0-1.0"
 
 typedef enum
 {
@@ -104,6 +105,7 @@ usage(void)
 	printf("  --sbom-base-id URL                Use string as base of SBOM IDs [default: %s]\n", SBOMTOOL_URL_DEFAULT);
 	if (!strncmp(app_name, "sbomtool", 8))
 		printf("  --sbom-format URL                 Use SBOM format. Current supported formats cyclonedx [default: cyclonedx]\n");
+	printf("  --sbom-license SPDX license id    Use this SPDX license id as SBOM license [default: %s]", SBOMTOOL_LICENSE_DEFAULT);
 	printf("  --sbom-version NUM                Use this as SBOM version number. Value must be greater or equal to 1. [default: 1]\n");
 	printf("  --use-uri                         Use URIs not URLs as SPDX ID (It will use ':' as separator not '/' character)\n");
 	printf("  --version                         Print %s version to stdout\n", app_name);
@@ -132,9 +134,11 @@ main(int argc, char *argv[])
 	const char *agent_name = NULL;
 	const char *agent_url = NULL;
 	long sbom_version = 1;
+	const char *sbom_license = SBOMTOOL_LICENSE_DEFAULT;
 	sbomtool_format_t sbom_format = SBOMTOOL_FORMAT_CYCLONEDX;
 
 	bool is_tool = false;
+	bool is_license = true;
 	bool is_format = false;
 
 	error_msgout = stderr;
@@ -156,13 +160,15 @@ main(int argc, char *argv[])
 		{ "agent-url", required_argument, NULL, 101, },
 		{ "creation-time", required_argument, NULL, 102, },
 		{ "define-variable", required_argument, NULL, 103, },
-		{ "enable-tool-name", no_argument, NULL, 104},
+		{ "disable-license", no_argument, NULL, 104},
+		{ "enable-tool-name", no_argument, NULL, 105},
 		{ "help", no_argument, &want_flags, PKG_HELP, },
-		{ "output", required_argument, NULL, 105, },
-		{ "sbom-base-id", required_argument, NULL, 106, },
-		{ "sbom-format", required_argument, NULL, 107, },
-		{ "sbom-version", required_argument, NULL, 108, },
-		{ "use-uri", no_argument, NULL, 109, },
+		{ "output", required_argument, NULL, 106, },
+		{ "sbom-base-id", required_argument, NULL, 107, },
+		{ "sbom-format", required_argument, NULL, 108, },
+		{ "sbom-license", required_argument, NULL, 109, },
+		{ "sbom-version", required_argument, NULL, 110, },
+		{ "use-uri", no_argument, NULL, 111, },
 		{ "version", no_argument, &want_flags, PKG_VERSION, },
 		{ NULL, 0, NULL, 0 }
 	};
@@ -184,9 +190,12 @@ main(int argc, char *argv[])
 			pkgconf_tuple_define_global(&pkg_client, pkgconfcli_optarg);
 			break;
 		case 104:
-			is_tool = true;
+			is_license = false;
 			break;
 		case 105:
+			is_tool = true;
+			break;
+		case 106:
 			sbom_out = fopen(pkgconfcli_optarg, "w");
 			if (sbom_out == NULL)
 			{
@@ -194,10 +203,10 @@ main(int argc, char *argv[])
 				return EXIT_FAILURE;
 			}
 			break;
-		case 106:
+		case 107:
 			sbom_id_base = pkgconfcli_optarg;
 			break;
-		case 107:
+		case 108:
 			if (!is_format)
 			{
 				if (!strncmp(pkgconfcli_optarg, "cyclonedx", 9))
@@ -216,7 +225,10 @@ main(int argc, char *argv[])
 
 			sbom_id_base = pkgconfcli_optarg;
 			break;
-		case 108:
+		case 109:
+			sbom_license = pkgconfcli_optarg;
+			break;
+		case 110:
 			sbom_version = strtol(pkgconfcli_optarg, NULL, 10);
 			if (sbom_version < 1)
 			{
@@ -229,7 +241,7 @@ main(int argc, char *argv[])
 				return EXIT_FAILURE;
 			}
 			break;
-		case 109:
+		case 111:
 			// If SPDX id base have not been altered use default
 			if (!strcmp(sbom_id_base, SBOMTOOL_URL_DEFAULT))
 				sbom_id_base = SBOMTOOL_URI_DEFAULT;
@@ -315,6 +327,7 @@ main(int argc, char *argv[])
 
 	sbomtool_util_set_uri_root(&pkg_client, sbom_id_base);
 	sbomtool_util_set_uri_separator_colon(&pkg_client, colon_sep);
+	sbomtool_util_set_sbom_license(&pkg_client, sbom_license);
 
 	/* Create new CycloneDX document */
 	pkgconfcli_serialize_value_t *sbom_doc = sbomtool_cyclonedx_structure_new(&pkg_client, sbom_version);
@@ -330,6 +343,16 @@ main(int argc, char *argv[])
 	{
 		ret = EXIT_FAILURE;
 		goto out;
+	}
+
+	if (is_license)
+	{
+		/* Add serialized license array to metadata */
+		if (!sbomtool_cyclonedx_structure_add_license(&pkg_client, sbom_doc))
+		{
+			ret = EXIT_FAILURE;
+			goto out;
+		}
 	}
 
 	/* Traverse thru pkgs and add serialized CycloneDX package objects to document */
