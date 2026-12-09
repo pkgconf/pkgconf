@@ -1,0 +1,32 @@
+{
+    "spdxVersion": "2.2",
+    "SPDXID": "SPDXRef-DOCUMENT-1",
+    "documentNamespace": "https://github.com/pkgconf/pkgconf",
+    "externalDocumentRefs": [
+    ],
+    "documentDescribes": [
+        "SPDXRef-Package-multi-copyright"
+    ],
+    "packages": [
+        {
+            "SPDXID": "SPDXRef-Package-multi-copyright",
+            "name": "multi-copyright",
+            "versionInfo": "1.0.0",
+            "filesAnalyzed": false,
+            "licenseConcluded": "MIT",
+            "licenseDeclared": "MIT",
+            "copyrightText": "First copyright holder\nSecond copyright holder",
+            "supplier": "Person: MC Maintainer",
+            "homepage": "https://example.com/mc"
+        }
+    ],
+    "relationships": [
+    ],
+    "creationInfo": {
+        "created": "test",
+        "creators": [
+            "Person: Default",
+            "Tool: sbomtool"
+        ]
+    }
+}
