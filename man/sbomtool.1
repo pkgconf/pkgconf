@@ -14,27 +14,32 @@
 .Os
 .Sh NAME
 .Nm sbomtool
-.Nd a tool for generating CycloneDX 1.7 or SPDX Lite 3.0.1 software bills of material document
+.Nd a tool for generating CycloneDX 1.7 or SPDX Lite 3.0.1 and 2.2 software bills of material document
 .Sh SYNOPSIS
 .Nm
 .Op Ar options
 .Ar module ...
 .Sh DESCRIPTION
 .Nm
-is a program which generates a JSON formatted CycloneDX or JSON-LD SPDX Lite bill of
-materials (SBOM) for a given set of pkg-config modules.
+is a program which generates a JSON formatted CycloneDX or JSON-LD for SPDX Lite 3 and
+JSON for SPDX Lite 2 bill of materials (SBOM) for a given set of pkg-config modules.
 
 More documentation about CycloneDX can be found from:
 .Lk https://cyclonedx.org/docs/1.7/json/
 
-More documentation about SPDX Lite can be found from:
+More documentation about SPDX Lite 3.0.1 can be found from:
 .Lk https://spdx.github.io/spdx-spec/v3.0.1/annexes/spdx-lite/
+
+More documentation about SPDX Lite 2.2.2 can be found from:
+.Lk https://spdx.github.io/spdx-spec/v2.2.2/SPDX-Lite/
 
 .Sy Please note:
 Current SPDX Lite 3.0.1 implementation is featurewise with tool spdxtool and
 sbomtool should be considered as succesor of spdxtool.
+SPDX Lite 2.2 implementation is featurewise with tool bomtool and
+sbomtool should be considered as succesor of bomtool.
 Future development should be be towards to fill the gaps of sbomtool than get
-spdxtool better.
+spdxtool or bomtool better.
 .Pp
 The
 .Ar options
