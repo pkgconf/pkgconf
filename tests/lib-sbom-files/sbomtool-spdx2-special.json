@@ -1,0 +1,32 @@
+{
+    "spdxVersion": "2.2",
+    "SPDXID": "SPDXRef-DOCUMENT-1",
+    "documentNamespace": "https://github.com/pkgconf/pkgconf",
+    "externalDocumentRefs": [
+    ],
+    "documentDescribes": [
+        "SPDXRef-Package-special"
+    ],
+    "packages": [
+        {
+            "SPDXID": "SPDXRef-Package-special",
+            "name": "special",
+            "versionInfo": "1.0.0",
+            "filesAnalyzed": false,
+            "licenseConcluded": "MIT",
+            "licenseDeclared": "MIT",
+            "copyrightText": "Quote \" backslash \\ and\ttab",
+            "supplier": "Person: Special Maintainer",
+            "homepage": "https://example.com/special"
+        }
+    ],
+    "relationships": [
+    ],
+    "creationInfo": {
+        "created": "test",
+        "creators": [
+            "Person: Default",
+            "Tool: sbomtool"
+        ]
+    }
+}
