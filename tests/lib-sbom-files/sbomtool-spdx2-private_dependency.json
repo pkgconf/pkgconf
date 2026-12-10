@@ -1,0 +1,47 @@
+{
+    "spdxVersion": "2.2",
+    "SPDXID": "SPDXRef-DOCUMENT-1",
+    "documentNamespace": "https://github.com/pkgconf/pkgconf",
+    "externalDocumentRefs": [
+    ],
+    "documentDescribes": [
+        "SPDXRef-Package-priv-parent",
+        "SPDXRef-Package-priv-child"
+    ],
+    "packages": [
+        {
+            "SPDXID": "SPDXRef-Package-priv-parent",
+            "name": "priv-parent",
+            "versionInfo": "1.0.0",
+            "filesAnalyzed": false,
+            "licenseConcluded": "MIT",
+            "licenseDeclared": "MIT",
+            "supplier": "Person: Privparent Maintainer",
+            "homepage": "https://example.com/priv-parent"
+        },
+        {
+            "SPDXID": "SPDXRef-Package-priv-child",
+            "name": "priv-child",
+            "versionInfo": "1.0.0",
+            "filesAnalyzed": false,
+            "licenseConcluded": "MIT",
+            "licenseDeclared": "MIT",
+            "supplier": "Person: Privchild Maintainer",
+            "homepage": "https://example.com/priv-child"
+        }
+    ],
+    "relationships": [
+        {
+            "relatedSpdxElement": "SPDXRef-Package-priv-child",
+            "spdxElementId": "SPDXRef-Package-priv-parent",
+            "relationshipType": "DEPENDS_ON"
+        }
+    ],
+    "creationInfo": {
+        "created": "test",
+        "creators": [
+            "Person: Default",
+            "Tool: sbomtool"
+        ]
+    }
+}

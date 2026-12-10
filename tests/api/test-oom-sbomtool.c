@@ -27,6 +27,9 @@
 #include "cyclonedx/dependencies.h"
 #include "spdx3/structure.h"
 #include "spdx3/software.h"
+#include "spdx2/structure.h"
+#include "spdx2/packages.h"
+#include "spdx2/relationships.h"
 #include "util.h"
 
 static pkgconf_client_t *g_client;
@@ -38,8 +41,28 @@ oom_setup(void)
 	// Mirror cli/spdxtool/main.c: the constructors read these globals
 	sbomtool_util_set_uri_root(g_client, "https://example.com/space name");
 	sbomtool_util_set_uri_separator_colon(g_client, false);
+	sbomtool_util_set_uri_separator_dash(g_client, false);
 	sbomtool_util_set_sbom_version(g_client, "1.7");
 	sbomtool_util_set_sbom_license(g_client, "CC0-1.0");
+}
+
+static void
+create_pkg(pkgconf_pkg_t *pkg, pkgconf_node_t *node)
+{
+	memset(pkg, 0x00, sizeof(pkgconf_pkg_t));
+
+	pkg->refcount = 1;
+	pkg->id = "test";
+	pkg->filename = "filename";
+	pkg->realname = "just test";
+	pkg->version = "1.0.0";
+	pkg->description = "test package";
+	pkg->url = "https://github.com/pkgconf/pkgconf";
+	pkg->maintainer = "Me, Myself and I";
+	pkg->source = "https://github.com/pkgconf/pkgconf";
+
+	pkgconf_license_insert(g_client, &pkg->license, PKGCONF_LICENSE_EXPRESSION, "BSD-2-Clause");
+	pkgconf_node_insert(node, "Copyright", &pkg->copyright);
 }
 
 /*
@@ -130,6 +153,26 @@ test_oom_spdx3_structure_new(void)
 	OOM_TEST_PTR(s, sbomtool_spdx3_structure_new(g_client, &spdx_document, true), pkgconfcli_serialize_value_free(s));
 }
 
+static void
+test_oom_spdx2_structure_new(void)
+{
+	pkgconfcli_serialize_value_t *s;
+
+	OOM_TEST_PTR(s, sbomtool_spdx2_structure_new(g_client, "https://example.com", true), pkgconfcli_serialize_value_free(s));
+}
+
+static void
+test_oom_spdx2_creation_info(void)
+{
+	pkgconfcli_serialize_value_t *s;
+
+	s = sbomtool_spdx2_structure_new(g_client, "https://example.com", true);
+
+	OOM_TEST_BOOL(sbomtool_spdx2_structure_creation_info(g_client, s, "test", "test agent", "https://example.com", true));
+
+	pkgconfcli_serialize_value_free(s);
+}
+
 /*
  * ===================================
  * Check CycloneDX component functions
@@ -160,6 +203,25 @@ test_oom_cyclonedx_author(void)
 	OOM_TEST_BOOL(sbomtool_cyclonedx_component_add_author(g_client, test_a, "test", "test@test.com", "+123123123"));
 
 	pkgconfcli_serialize_array_free(test_a);
+}
+
+/*
+ * ===================================
+ * Check SPDX 2 package functions
+ * ===================================
+ */
+static void
+test_oom_spdx2_package_new(void)
+{
+	pkgconfcli_serialize_value_t *s;
+	OOM_TEST_PTR(s, sbomtool_spdx2_package_new(g_client, "test", "1.2.3"), pkgconfcli_serialize_value_free(s));
+}
+
+static void
+test_oom_spdx2_relationship_new(void)
+{
+	pkgconfcli_serialize_value_t *s;
+	OOM_TEST_PTR(s, sbomtool_spdx2_relationship_new(g_client, "from", "to", "TEST_DEP"), pkgconfcli_serialize_value_free(s));
 }
 
 /*
@@ -195,20 +257,7 @@ test_oom_spdx3_software_package(void)
 	pkgconf_node_t node;
 	pkgconf_pkg_t pkg;
 
-	memset(&pkg, 0x00, sizeof(pkgconf_pkg_t));
-
-	pkg.refcount = 1;
-	pkg.id = "test";
-	pkg.filename = "filename";
-	pkg.realname = "just test";
-	pkg.version = "1.0.0";
-	pkg.description = "test package";
-	pkg.url = "https://github.com/pkgconf/pkgconf";
-	pkg.maintainer = "Me, Myself and I";
-	pkg.source = "https://github.com/pkgconf/pkgconf";
-
-	pkgconf_license_insert(g_client, &pkg.license, PKGCONF_LICENSE_EXPRESSION, "BSD-2-Clause");
-	pkgconf_node_insert(&node, "Copyright", &pkg.copyright);
+	create_pkg(&pkg, &node);
 
 	memset(&spdx_document, 0x00, sizeof(sbomtool_spdx3_document_t));
 	spdx_document.creation_info_id = "123";
@@ -224,8 +273,6 @@ test_oom_spdx3_software_package(void)
 	pkgconfcli_serialize_value_free(sbom_obj);
 	pkgconfcli_serialize_value_free(sbom_doc);
 }
-
-
 
 /*
  * ======================================
@@ -265,7 +312,10 @@ main(int argc, const char **argv)
 	TEST_RUN(basename, test_oom_spdx3_structure_new);
 	TEST_RUN(basename, test_oom_spdx3_software_sbom);
 	TEST_RUN(basename, test_oom_spdx3_software_package);
-
+	TEST_RUN(basename, test_oom_spdx2_structure_new);
+	TEST_RUN(basename, test_oom_spdx2_creation_info);
+	TEST_RUN(basename, test_oom_spdx2_package_new);
+	TEST_RUN(basename, test_oom_spdx2_relationship_new);
 
 	pkgconf_client_free(g_client);
 	return EXIT_SUCCESS;

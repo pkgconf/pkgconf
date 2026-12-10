@@ -1,0 +1,33 @@
+{
+    "spdxVersion": "2.2",
+    "SPDXID": "SPDXRef-DOCUMENT-1",
+    "documentNamespace": "https://github.com/pkgconf/pkgconf",
+    "externalDocumentRefs": [
+    ],
+    "documentDescribes": [
+        "SPDXRef-Package-test3"
+    ],
+    "packages": [
+        {
+            "SPDXID": "SPDXRef-Package-test3",
+            "name": "test3",
+            "versionInfo": "3.0.0",
+            "filesAnalyzed": false,
+            "licenseConcluded": "BSD-4-Clause",
+            "licenseDeclared": "BSD-4-Clause",
+            "copyrightText": "Test3 copyright text",
+            "supplier": "Person: Test3 Maintainer",
+            "homepage": "https://github.com/pkgconf/pkgconf/",
+            "downloadLocation": "https://github.com/pkgconf/pkgconf/archive/refs/tags/pkgconf-2.5.1.tar.gz"
+        }
+    ],
+    "relationships": [
+    ],
+    "creationInfo": {
+        "created": "test",
+        "creators": [
+            "Person: Default",
+            "Tool: sbomtool"
+        ]
+    }
+}
