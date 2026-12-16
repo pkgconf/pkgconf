@@ -125,6 +125,14 @@ to make this determination themselves.
 
     $ ln -sf pkgconf /usr/bin/pkg-config
 
+## contributing
+
+Please read the [contributing guidelines](./CONTRIBUTING.md).
+
+AI-assisted contributions are not accepted in pkgconf, as they impose a large
+review burden on the pkgconf maintainers.  Instead of opening AI-generated PRs,
+please submit concise bug reports with a reliable reproducer.
+
 ## contacts
 
 You can report bugs at <https://github.com/pkgconf/pkgconf/issues>.
