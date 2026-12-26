@@ -458,7 +458,6 @@ if build_oom_tests
   endforeach
 endif
 
-fixtures_dir = join_paths(meson.current_source_dir(), 'tests')
 tool_dir = meson.current_build_dir()
 
 test_suites = [
@@ -481,7 +480,8 @@ test_suites = [
 
 foreach t : test_suites
   test(t, test_runner_exe,
-    args : ['--test-fixtures', fixtures_dir, '--tool-dir', tool_dir, join_paths(meson.current_source_dir(), 't', t)],
+    workdir : meson.current_source_dir(),
+    args : ['--test-fixtures', 'tests', '--tool-dir', tool_dir, join_paths(meson.current_source_dir(), 't', t)],
     depends : [pkgconf_exe, spdxtool_exe, bomtool_exe, pccritic_exe])
 endforeach
 

@@ -44,6 +44,7 @@ static void test_parser_warn(void *p, const char *fmt, ...) PRINTFLIKE(2, 3);
 static void handle_substs(pkgconf_buffer_t *dest, const pkgconf_buffer_t *src, const char *pwd);
 
 static pkgconf_buffer_t test_fixtures_dir = PKGCONF_BUFFER_INITIALIZER;
+static pkgconf_buffer_t absolute_fixtures_dir = PKGCONF_BUFFER_INITIALIZER;
 static pkgconf_buffer_t test_tool_dir = PKGCONF_BUFFER_INITIALIZER;
 static bool debug = false;
 
@@ -868,6 +869,13 @@ run_tool(const pkgconf_test_case_t *testcase, pkgconf_buffer_t *o_stdout, pkgcon
 	pkgconf_buffer_t cmdbuf = PKGCONF_BUFFER_INITIALIZER;
 
 	// build: <tool-dir>/<tool> <tool_args>
+
+#ifdef _WIN32
+	/* cmd /c strips the outer pair of quotes. */
+	pkgconf_buffer_push_byte(&cmdbuf, '"');
+#endif
+	pkgconf_buffer_push_byte(&cmdbuf, '"');
+
 	if (pkgconf_buffer_len(&test_tool_dir))
 	{
 		pkgconf_buffer_append(&cmdbuf, pkgconf_buffer_str(&test_tool_dir));
@@ -875,12 +883,17 @@ run_tool(const pkgconf_test_case_t *testcase, pkgconf_buffer_t *o_stdout, pkgcon
 	}
 
 	pkgconf_buffer_append(&cmdbuf, pkgconf_buffer_str(&testcase->tool));
+	pkgconf_buffer_push_byte(&cmdbuf, '"');
 
 	if (pkgconf_buffer_len(&testcase->tool_args))
 	{
 		pkgconf_buffer_append(&cmdbuf, " ");
 		pkgconf_buffer_append(&cmdbuf, pkgconf_buffer_str(&testcase->tool_args));
 	}
+
+#ifdef _WIN32
+	pkgconf_buffer_push_byte(&cmdbuf, '"');
+#endif
 
 	// Inject Environment vars for the child process
 	char tool_cwd[PKGCONF_ITEM_SIZE] = {0};
@@ -1207,7 +1220,15 @@ run_test_case(const pkgconf_test_case_t *testcase)
 	if (needs_tmp_dir(testcase))
 	{
 		pkgconf_buffer_t tmp_buf = PKGCONF_BUFFER_INITIALIZER;
-		pkgconf_buffer_append_fmt(&tmp_buf, "%s/pkgconf-test-XXXXXX", original_cwd);
+		const char *base = pkgconf_buffer_len(&test_tool_dir) ? pkgconf_buffer_str(&test_tool_dir) : original_cwd;
+
+#ifndef _WIN32
+		/* Symlink tests use %PWD% in absolute .pc queries. */
+		if (strchr(base, ' ') != NULL)
+			base = "/tmp";
+#endif
+
+		pkgconf_buffer_append_fmt(&tmp_buf, "%s/pkgconf-test-XXXXXX", base);
 		tmp_dir = pkgconf_buffer_freeze(&tmp_buf);
 
 		if (mkdtemp(tmp_dir) == NULL)
@@ -1439,7 +1460,14 @@ process_test_case(char *testcase_file)
 		return false;
 	}
 
+	/* Setup steps change the working directory. */
+	pkgconf_buffer_t saved = test_fixtures_dir;
+
+	if (needs_tmp_dir(testcase))
+		test_fixtures_dir = absolute_fixtures_dir;
+
 	ret = run_test_case(testcase);
+	test_fixtures_dir = saved;
 	free_test_case(testcase);
 
 	return ret;
@@ -1572,7 +1600,13 @@ main(int argc, char *argv[])
 			return EXIT_FAILURE;
 		}
 		const pkgconf_buffer_t *test_fixtures_dir_arg_buf = PKGCONF_BUFFER_FROM_STR_NONNULL(test_fixtures_dir_abs);
-		pkgconf_buffer_subst(&test_fixtures_dir, test_fixtures_dir_arg_buf, "\\", "/");
+		pkgconf_buffer_subst(&absolute_fixtures_dir, test_fixtures_dir_arg_buf, "\\", "/");
+
+		/* Keep the checkout path out of whitespace-separated queries. */
+		if (strchr(test_fixtures_dir_abs, ' ') != NULL)
+			pkgconf_buffer_subst(&test_fixtures_dir, PKGCONF_BUFFER_FROM_STR(test_fixtures_dir_arg), "\\", "/");
+		else
+			test_fixtures_dir = absolute_fixtures_dir;
 	}
 
 	if (test_tool_dir_arg != NULL)
