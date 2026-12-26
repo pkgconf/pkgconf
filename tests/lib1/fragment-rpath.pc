@@ -1,0 +1,4 @@
+Name: fragment-rpath
+Description: Repeated linker options with separate paths (issue #646)
+Version: 1.0
+Libs: -L/a/lib -L/b/lib -Wl,-rpath -Wl,/a/lib -Wl,-rpath -Wl,/b/lib -lrepro
