@@ -1,0 +1,4 @@
+PackageSearchPath: lib1
+Query: fragment-rpath
+WantedFlags: libs
+ExpectedStdout: -L/a/lib -L/b/lib -Wl,-rpath -Wl,/a/lib -Wl,-rpath -Wl,/b/lib -lrepro

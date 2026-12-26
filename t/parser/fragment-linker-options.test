@@ -1,0 +1,4 @@
+PackageSearchPath: lib1
+Query: fragment-linker-options
+WantedFlags: libs-only-other
+ExpectedStdout: -Wl,-rpath -Wl,/a -Wl,--rpath-link -Wl,/a -Wl,-z -Wl,now -Wl,-z -Wl,relro -Wl,-framework -Wl,Security -Wl,-framework -Wl,CoreFoundation -Wl,-rpath,/b -Wl,-rpath=/c
