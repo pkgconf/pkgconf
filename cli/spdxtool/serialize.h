@@ -201,6 +201,9 @@ spdxtool_serialize_value_null(void)
 static inline spdxtool_serialize_value_t *
 spdxtool_serialize_value_object(spdxtool_serialize_object_list_t *object_list)
 {
+	if (!object_list)
+		return NULL;
+
 	spdxtool_serialize_value_t *value = calloc(1, sizeof(spdxtool_serialize_value_t));
 	if (!value)
 	{
@@ -228,6 +231,9 @@ spdxtool_serialize_value_object(spdxtool_serialize_object_list_t *object_list)
 static inline spdxtool_serialize_value_t *
 spdxtool_serialize_value_array(spdxtool_serialize_array_t *array)
 {
+	if (!array)
+		return NULL;
+
 	spdxtool_serialize_value_t *value = calloc(1, sizeof(spdxtool_serialize_value_t));
 	if (!value)
 	{

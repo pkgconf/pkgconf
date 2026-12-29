@@ -212,7 +212,7 @@ spdxtool_serialize_object_add_take(spdxtool_serialize_object_list_t *object_list
 spdxtool_serialize_value_t *
 spdxtool_serialize_array_add_take(spdxtool_serialize_array_t *array, spdxtool_serialize_value_t *value)
 {
-	if (!array)
+	if (!array || !value)
 	{
 		// Taking value, so free
 		spdxtool_serialize_value_free(value);
