@@ -1,0 +1,5 @@
+Name: fragment-unterminated-double-quote
+Description: Lexer test fixture
+Version: 1
+
+Cflags: -D"broken

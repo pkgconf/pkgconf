@@ -1,0 +1,5 @@
+PackageSearchPath: lexer
+Query: argv
+WantedFlags: cflags
+DefineVariable: args=-DTEST 'a b' c
+ExpectedStdout: -DTEST a\ b c

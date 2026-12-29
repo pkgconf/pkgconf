@@ -1,0 +1,5 @@
+Name: fragment-escaped-spaces
+Description: Lexer test fixture
+Version: 1
+
+Cflags: -DA='a\ b' -DB="a\ b" -DC=a\ b

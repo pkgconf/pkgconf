@@ -1,0 +1,5 @@
+PackageSearchPath: lexer
+Query: fragment-unterminated-double-quote
+WantedFlags: validate
+MatchStderr: partial
+ExpectedStderr: warning: unable to parse field 'Cflags' into an argument vector, value [-D"broken]

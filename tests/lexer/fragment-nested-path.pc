@@ -1,0 +1,7 @@
+Name: fragment-nested-path
+Description: Lexer test fixture
+Version: 1
+
+dir=two\ words
+prefix=${dir}/sub
+Cflags: -I${prefix}/a -I"${prefix}/b" "-I${prefix}/c"

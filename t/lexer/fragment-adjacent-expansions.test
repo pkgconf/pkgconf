@@ -1,0 +1,4 @@
+PackageSearchPath: lexer
+Query: fragment-adjacent-expansions
+WantedFlags: cflags
+ExpectedStdout: -DA=$\{foo\}alpha\ beta

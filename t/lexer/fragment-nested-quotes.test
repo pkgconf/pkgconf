@@ -1,0 +1,4 @@
+PackageSearchPath: lexer
+Query: fragment-nested-quotes
+WantedFlags: cflags
+ExpectedStdout: -DA=x\"y -DB=a\'b

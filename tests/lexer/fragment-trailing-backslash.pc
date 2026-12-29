@@ -1,0 +1,5 @@
+Name: fragment-trailing-backslash
+Description: Lexer test fixture
+Version: 1
+
+Cflags: -Dend\ # trim the space after the backslash

@@ -1,0 +1,8 @@
+Name: argv-continuation
+Description: Line continuations inside and outside double quotes
+Version: 1
+
+Cflags: a\
+b
+Libs: "a\
+b"

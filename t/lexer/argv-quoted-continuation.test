@@ -1,0 +1,4 @@
+PackageSearchPath: lexer
+Query: argv-continuation
+WantedFlags: libs
+ExpectedStdout: ab

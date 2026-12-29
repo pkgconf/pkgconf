@@ -1,0 +1,4 @@
+PackageSearchPath: lexer
+Query: fragment-greedy-and-list
+WantedFlags: cflags
+ExpectedStdout: -Itwo\ words/sub/include -lz -lm
