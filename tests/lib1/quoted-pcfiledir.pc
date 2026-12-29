@@ -1,0 +1,7 @@
+prefix=${pcfiledir}/subdir
+
+Name: quoted-pcfiledir
+Description: Quoted and unquoted paths with spaces
+Version: 1
+Cflags: -I${pcfiledir}/include "-DVALUE=a\ b"
+Libs: "-L${pcfiledir}/lib" "-L${prefix}/lib" -ldemo

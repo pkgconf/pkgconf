@@ -1,0 +1,6 @@
+SetupMkdir: a b
+SetupCopy: lib1/quoted-pcfiledir.pc a b/quoted-pcfiledir.pc
+Environment: PKG_CONFIG_PATH=a b
+Query: quoted-pcfiledir
+WantedFlags: cflags libs
+ExpectedStdout: -Ia\ b/include -DVALUE=a\\\ b -La\ b/lib -La\ b/subdir/lib -ldemo
