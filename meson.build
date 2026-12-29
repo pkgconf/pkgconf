@@ -448,6 +448,7 @@ tool_dir = meson.current_build_dir()
 test_suites = [
   'basic',
   'cli',
+  'lexer',
   'link-abi',
   'ordering',
   'parser',

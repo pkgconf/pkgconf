@@ -1,0 +1,6 @@
+paths=-I${pcfiledir}/one -I"${pcfiledir}/two" -pthread
+
+Name: pcfiledir-flags
+Description: Multiple arguments including literal paths in one expansion
+Version: 1
+Cflags: ${paths}

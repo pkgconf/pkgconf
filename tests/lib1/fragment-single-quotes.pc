@@ -1,0 +1,6 @@
+foo=expanded
+
+Name: fragment-single-quotes
+Description: Only unquoted and double-quoted references expand
+Version: 1
+Cflags: -DA='${foo}' -DB="${foo}" -DC=${foo} -DD='$$' -DE=\${foo}

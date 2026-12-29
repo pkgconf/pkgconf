@@ -1,0 +1,6 @@
+SetupMkdir: a b
+SetupCopy: lib1/pcfiledir-flags.pc a b/pcfiledir-flags.pc
+Environment: PKG_CONFIG_PATH=a b
+Query: pcfiledir-flags
+WantedFlags: cflags
+ExpectedStdout: -Ia\ b/one -Ia\ b/two -pthread

@@ -1,0 +1,6 @@
+SetupMkdir: a b/lib/pkgconfig
+SetupCopy: lib1/child-prefix/pkgconfig/child-prefix-1.pc a b/lib/pkgconfig/child-prefix-1.pc
+Environment: PKG_CONFIG_PATH=a b/lib/pkgconfig
+Query: child-prefix-1
+WantedFlags: define-prefix cflags libs
+ExpectedStdout: -Ia\ b/include/child-prefix-1 -La\ b/lib64 -lchild-prefix-1

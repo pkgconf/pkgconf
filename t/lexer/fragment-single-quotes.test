@@ -1,0 +1,4 @@
+PackageSearchPath: lib1
+Query: fragment-single-quotes
+WantedFlags: cflags
+ExpectedStdout: -DA=$\{foo\} -DB=expanded -DC=expanded -DD=$$ -DE=$\{foo\}
