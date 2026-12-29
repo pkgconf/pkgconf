@@ -23,8 +23,6 @@ jobs:
 
     - name: Checkout
       uses: actions/checkout@v2
-      with:
-        repository: pkgconf/pkgconf
 
     - name: List tests and fixtures before building
       run: find t tests -type f > "$RUNNER_TEMP/test-files"
