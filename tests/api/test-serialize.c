@@ -296,8 +296,16 @@ test_serialize_null_guards(void)
 	TEST_ASSERT_FALSE(pkgconfcli_serialize_value_to_buf(&buf, NULL, 0));
 	pkgconf_buffer_finalize(&buf);
 
-	// value_string(NULL) yields NULL
+	// A failed allocation must not produce a JSON value.
 	TEST_ASSERT_NULL(pkgconfcli_serialize_value_string(NULL));
+	TEST_ASSERT_NULL(pkgconfcli_serialize_value_object(NULL));
+	TEST_ASSERT_NULL(pkgconfcli_serialize_value_array(NULL));
+
+	pkgconfcli_serialize_array_t *array = pkgconfcli_serialize_array_new();
+	TEST_ASSERT_NONNULL(array);
+	TEST_ASSERT_NULL(pkgconfcli_serialize_array_add_take(array, NULL));
+	TEST_ASSERT_EQ(array->items.length, 0);
+	pkgconfcli_serialize_array_free(array);
 
 	// add_take with a NULL container frees the value and returns NULL
 	TEST_ASSERT_NULL(pkgconfcli_serialize_object_add_take(NULL, "k", v));

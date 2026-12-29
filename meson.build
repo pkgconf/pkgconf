@@ -472,11 +472,13 @@ if build_oom_tests
       build_by_default : false)
     test('api-oom-spdxtool', test_api_oom_spdxtool_exe)
 
+    # --wrap only intercepts allocations linked into the test executable.
     test_api_oom_libpkgconfcli_exe = executable('test-api-oom-libpkgconfcli',
       'tests/api/test-oom-libpkgconfcli.c',
+      'cli/libpkgconfcli/serialize.c',
       'fuzzer/alloc-inject.c',
       windows_manifest,
-      link_with : [libpkgconf, libpkgconfcli],
+      link_with : libpkgconf,
       c_args : build_static,
       link_args : oom_wrap_args,
       include_directories : [include_directories('.', 'tests/api', 'fuzzer', 'cli/libpkgconfcli')],
