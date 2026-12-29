@@ -36,8 +36,8 @@ jobs:
     - name: Run tests and generate dist tarballs
       run: |
         meson setup _build -Dwerror=true
-        meson dist -C _build
-        cp _build/meson-dist/pkgconf-*.tar.* .
+        meson dist -C _build --formats xztar,gztar
+        cp _build/meson-dist/pkgconf-*.tar.xz _build/meson-dist/pkgconf-*.tar.gz .
 
     - name: Check for missing tests and fixtures
       run: |
