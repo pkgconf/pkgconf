@@ -1,0 +1,5 @@
+PackageSearchPath: lexer
+Query: argv
+WantedFlags: cflags
+DefineVariable: args=   -I   a   -L   b   -D   c
+ExpectedStdout: -Ia -Lb -Dc

@@ -1,0 +1,4 @@
+PackageSearchPath: lexer
+Query: fragment-escaped-spaces
+WantedFlags: cflags
+ExpectedStdout: -DA=a\\\ b -DB=a\\\ b -DC=a\ b

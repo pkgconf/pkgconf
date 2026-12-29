@@ -1,0 +1,4 @@
+PackageSearchPath: lexer
+Query: fragment-escaped-dollars
+WantedFlags: cflags
+ExpectedStdout: -DA=$\{foo\} -DB=$\{foo\} -DC=$\{foo\}

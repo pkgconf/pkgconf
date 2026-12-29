@@ -1,0 +1,5 @@
+Name: argv
+Description: Split the flags supplied by DefineVariable after expansion
+Version: 1
+
+Cflags: ${args}

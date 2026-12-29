@@ -1,0 +1,6 @@
+PackageSearchPath: lexer
+Query: argv
+WantedFlags: validate
+DefineVariable: args=x "unfinished
+MatchStderr: partial
+ExpectedStderr: warning: unable to parse field 'Cflags' into an argument vector, value [${args}]

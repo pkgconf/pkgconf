@@ -1,0 +1,4 @@
+PackageSearchPath: lexer
+Query: fragment-doubled-dollars
+WantedFlags: cflags
+ExpectedStdout: -DA=$$ -DB=$ -DC=$

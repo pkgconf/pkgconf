@@ -1,0 +1,8 @@
+Name: fragment-greedy-and-list
+Description: Lexer test fixture
+Version: 1
+
+dir=two\ words
+prefix=${dir}/sub
+liblist=-lz -lm
+Cflags: -I    "${prefix}/include"    ${liblist}

@@ -1,0 +1,6 @@
+Name: fragment-escaped-dollars
+Description: Lexer test fixture
+Version: 1
+
+foo=alpha beta
+Cflags: -DA=\${foo} -DB="\${foo}" -DC=$${foo}

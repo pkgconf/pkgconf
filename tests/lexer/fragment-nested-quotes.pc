@@ -1,0 +1,5 @@
+Name: fragment-nested-quotes
+Description: Lexer test fixture
+Version: 1
+
+Cflags: -DA='x"y' -DB="a'b"

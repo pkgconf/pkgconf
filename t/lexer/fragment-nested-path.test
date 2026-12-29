@@ -1,0 +1,4 @@
+PackageSearchPath: lexer
+Query: fragment-nested-path
+WantedFlags: cflags
+ExpectedStdout: -Itwo\ words/sub/a -Itwo\ words/sub/b -Itwo\ words/sub/c

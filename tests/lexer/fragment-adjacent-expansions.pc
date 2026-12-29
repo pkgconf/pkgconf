@@ -1,0 +1,6 @@
+Name: fragment-adjacent-expansions
+Description: Lexer test fixture
+Version: 1
+
+foo=alpha beta
+Cflags: -DA='${foo}'"${foo}"
