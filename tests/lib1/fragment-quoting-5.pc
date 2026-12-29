@@ -6,5 +6,5 @@ includedir=${prefix}/include
 Name: fragment-quoting-5
 Description: A testing pkg-config file
 Version: 1.2.3
-Cflags: -fPIC -I${includedir}/foo -DQUOTED='${prefix}/share/doc'
+Cflags: -fPIC -I${includedir}/foo "-DQUOTED=${prefix}/share/doc"
 Cflags.private: -DFOO_STATIC
