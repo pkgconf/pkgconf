@@ -51,15 +51,15 @@ pkgconf_argv_free(char **argv)
 /*
  * Walk `src`, breaking it at whitespace which is neither quoted nor escaped.
  *
- * When `raw` is set, the quoting and escaping is only read to find those breaks:
- * the quotes and backslashes are copied into the argument along with everything
- * else, leaving it spelled exactly as it was written.  Otherwise they are
- * consumed, as a shell would consume them.
+ * When `raw` is set, preserve quoting for the pass after expansion.  Protect
+ * literal dollars from expansion and literal backslashes from being taken
+ * for escapes introduced by expansion.
  */
 static int
 argv_split(const char *src, int *argc, char ***argv, bool raw)
 {
-	char *buf = calloc(1, strlen(src) + 1);
+	/* allow for doubling each byte when splitting raw input */
+	char *buf = calloc(strlen(src) + 1, raw ? 2 : 1);
 	if (buf == NULL)
 		return -1;
 
@@ -69,6 +69,7 @@ argv_split(const char *src, int *argc, char ***argv, bool raw)
 	int argv_size = 5;
 	char quote = 0;
 	bool escaped = false;
+	bool quoted_word = false;
 
 	src_iter = src;
 	dst_iter = buf;
@@ -84,20 +85,23 @@ argv_split(const char *src, int *argc, char ***argv, bool raw)
 
 	while (*src_iter)
 	{
+		/* escape a literal $ as $$ for pkgconf_bytecode_compile() */
+		if (raw && *src_iter == '$' && (escaped || quote == '\''))
+			*dst_iter++ = '$';
+
 		if (escaped)
 		{
 			/* POSIX: only \CHAR is special inside a double quote if CHAR is {$, `, ", \, newline}. */
-			if (quote == '"' && !raw)
-			{
-				if (!(*src_iter == '$' || *src_iter == '`' || *src_iter == '"' || *src_iter == '\\'))
-					*dst_iter++ = '\\';
+			/* double the literal backslash in "\ " so we keep it when
+			 * unescaping spaces in e.g. ${pcfiledir} on the second pass
+			 */
+			if (quote == '"' && *src_iter == ' ' && raw)
+				*dst_iter++ = '\\';
+			else if (quote == '"' && !raw && !strchr("$`\"\\ \n", *src_iter))
+				*dst_iter++ = '\\';
 
+			if (raw || *src_iter != '\n')
 				*dst_iter++ = *src_iter;
-			}
-			else
-			{
-				*dst_iter++ = *src_iter;
-			}
 
 			escaped = false;
 		}
@@ -122,8 +126,10 @@ argv_split(const char *src, int *argc, char ***argv, bool raw)
 		}
 		else if (isspace((unsigned char)*src_iter))
 		{
-			if ((*argv)[argc_count] != NULL)
+			/* an empty quoted string is still an argument */
+			if (quoted_word || dst_iter != (*argv)[argc_count])
 			{
+				quoted_word = false;
 				argc_count++, dst_iter++;
 
 				if (argc_count == argv_size)
@@ -158,6 +164,7 @@ argv_split(const char *src, int *argc, char ***argv, bool raw)
 			case '\"':
 			case '\'':
 				quote = *src_iter;
+				quoted_word = true;
 
 				if (raw)
 					*dst_iter++ = *src_iter;
@@ -179,7 +186,7 @@ argv_split(const char *src, int *argc, char ***argv, bool raw)
 		return -1;
 	}
 
-	if (strlen((*argv)[argc_count]))
+	if (quoted_word || dst_iter != (*argv)[argc_count])
 	{
 		argc_count++;
 	}
@@ -193,8 +200,9 @@ argv_split(const char *src, int *argc, char ***argv, bool raw)
  *
  * .. c:function:: int pkgconf_argv_split(const char *src, int *argc, char ***argv)
  *
- *    Splits a string into an argument vector, consuming shell quoting and
- *    backslash escapes the way a shell would.
+ *    Splits expanded text into an argument vector, consuming shell quoting
+ *    and backslash escapes. An escaped space in an expansion represents a
+ *    space even inside double quotes.
  *
  *    :param char*   src: The string to split.
  *    :param int*    argc: A pointer to an integer to store the argument count.
@@ -213,8 +221,8 @@ pkgconf_argv_split(const char *src, int *argc, char ***argv)
  *
  * .. c:function:: int pkgconf_argv_split_raw(const char *src, int *argc, char ***argv)
  *
- *    Splits a string into an argument vector without interpreting it: the
- *    quoting and escaping says where the arguments end, but is left in the text.
+ *    Splits a string into an argument vector for expansion. Quoting is
+ *    retained and literal dollars and backslashes are protected as needed.
  *
  *    This is for input which still has to be expanded.  Consuming the quoting
  *    here would consume only what the input itself spells, leaving whatever a
