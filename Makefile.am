@@ -167,6 +167,7 @@ EXTRA_DIST =	pkg.m4 \
 		t/basic/static-archive-libs.test \
 		t/basic/uninstalled-not.test \
 		t/basic/uninstalled.test \
+		t/basic/utf8-pkg-config-path.test \
 		t/basic/variable-env.test \
 		t/basic/variable-multiple-packages.test \
 		t/basic/variable-no-recursion.test \
@@ -178,6 +179,32 @@ EXTRA_DIST =	pkg.m4 \
 		t/basic/version-exact-2.test \
 		t/basic/version-max-1.test \
 		t/basic/version-max-2.test \
+		t/lexer/argv-adjacent-quotes.test \
+		t/lexer/argv-continuation.test \
+		t/lexer/argv-empty-quotes.test \
+		t/lexer/argv-escaped-space.test \
+		t/lexer/argv-many-empty-arguments.test \
+		t/lexer/argv-quoted-continuation.test \
+		t/lexer/argv-quoted-glob.test \
+		t/lexer/argv-single-quoted-space.test \
+		t/lexer/argv-trailing-backslash.test \
+		t/lexer/argv-unterminated-double-quote.test \
+		t/lexer/argv-whitespace.test \
+		t/lexer/define-prefix-spaces.test \
+		t/lexer/fragment-adjacent-expansions.test \
+		t/lexer/fragment-doubled-dollars.test \
+		t/lexer/fragment-escaped-dollars.test \
+		t/lexer/fragment-escaped-spaces.test \
+		t/lexer/fragment-greedy-and-list.test \
+		t/lexer/fragment-long-single-quoted-dollars.test \
+		t/lexer/fragment-nested-path.test \
+		t/lexer/fragment-nested-quotes.test \
+		t/lexer/fragment-quoted-expansion.test \
+		t/lexer/fragment-single-quotes.test \
+		t/lexer/fragment-trailing-backslash.test \
+		t/lexer/fragment-unterminated-double-quote.test \
+		t/lexer/fragment-unterminated-single-quote.test \
+		t/lexer/pcfiledir-flags.test \
 		t/ordering/cflags-never-mergeback.test \
 		t/ordering/cflags-only.test \
 		t/ordering/flag-order-1.test \
@@ -213,11 +240,13 @@ EXTRA_DIST =	pkg.m4 \
 		t/parser/fragment-escaping-3.test \
 		t/parser/fragment-groups-composite.test \
 		t/parser/fragment-groups.test \
+		t/parser/fragment-linker-options.test \
 		t/parser/fragment-quoting-2.test \
 		t/parser/fragment-quoting-3.test \
 		t/parser/fragment-quoting-5.test \
 		t/parser/fragment-quoting-7.test \
 		t/parser/fragment-quoting.test \
+		t/parser/fragment-rpath.test \
 		t/parser/fragment-tree.test \
 		t/parser/framework-with-libs.test \
 		t/parser/malformed-no-newlines.test \
@@ -230,6 +259,7 @@ EXTRA_DIST =	pkg.m4 \
 		t/parser/multiline-folding-libs.test \
 		t/parser/no-trailing-newline.test \
 		t/parser/paren-quoting.test \
+		t/parser/quoted-pcfiledir.test \
 		t/parser/self-referential-fragment.test \
 		t/parser/shell-quoted-output.test \
 		t/parser/spaces-in-paths.test \
@@ -477,6 +507,20 @@ EXTRA_DIST =	pkg.m4 \
 		tests/lib-relocatable/abs-boundary/lib/pkgconfig/boundary.pc \
 		tests/lib-relocatable/plain-prefix/lib/pkgconfig/plain.pc \
 		tests/lib-relocatable/trailing-prefix/lib/pkgconfig/trailing.pc \
+		tests/lexer/argv-continuation.pc \
+		tests/lexer/argv.pc \
+		tests/lexer/fragment-adjacent-expansions.pc \
+		tests/lexer/fragment-doubled-dollars.pc \
+		tests/lexer/fragment-escaped-dollars.pc \
+		tests/lexer/fragment-escaped-spaces.pc \
+		tests/lexer/fragment-greedy-and-list.pc \
+		tests/lexer/fragment-long-single-quoted-dollars.pc \
+		tests/lexer/fragment-nested-path.pc \
+		tests/lexer/fragment-nested-quotes.pc \
+		tests/lexer/fragment-quoted-expansion.pc \
+		tests/lexer/fragment-trailing-backslash.pc \
+		tests/lexer/fragment-unterminated-double-quote.pc \
+		tests/lexer/fragment-unterminated-single-quote.pc \
 		tests/lib1/self-referential-fragment.pc \
 		tests/lib1/maxpkg-first.pc \
 		tests/lib1/maxpkg-second.pc \
@@ -559,11 +603,14 @@ EXTRA_DIST =	pkg.m4 \
 		tests/lib1/fragment-escaping-1.pc \
 		tests/lib1/fragment-escaping-2.pc \
 		tests/lib1/fragment-escaping-3.pc \
+		tests/lib1/fragment-linker-options.pc \
 		tests/lib1/fragment-quoting.pc \
 		tests/lib1/fragment-quoting-2.pc \
 		tests/lib1/fragment-quoting-3.pc \
 		tests/lib1/fragment-quoting-5.pc \
 		tests/lib1/fragment-quoting-7.pc \
+		tests/lib1/fragment-rpath.pc \
+		tests/lib1/fragment-single-quotes.pc \
 		tests/lib1/fragment-groups.pc \
 		tests/lib1/fragment-groups-2.pc \
 		tests/lib1/fragment-group-a.pc \
@@ -588,11 +635,14 @@ EXTRA_DIST =	pkg.m4 \
 		tests/lib1/tuple-quoting.pc \
 		tests/lib1/empty-tuple.pc \
 		tests/lib1/orphaned-requires-private.pc \
+		tests/lib1/pcfiledir-flags.pc \
 		tests/lib1/pcfiledir.pc \
+		tests/lib1/quoted-pcfiledir.pc \
 		tests/lib1/sysroot-dir-2.pc \
 		tests/lib1/sysroot-dir-3.pc \
 		tests/lib1/sysroot-dir-4.pc \
 		tests/lib1/sysroot-dir-5.pc \
+		tests/lib1/të😋st/lib/pkgconfig/utf8.pc \
 		tests/lib1/child-prefix/pkgconfig/child-prefix-1.pc \
 		tests/lib1/cflags-libs-private-a.pc \
 		tests/lib1/cflags-libs-private-b.pc \
@@ -772,6 +822,8 @@ API_TEST_PROGS =		\
 	test-api-dependency	\
 	test-api-fileio		\
 	test-api-fragment	\
+	test-api-getopt		\
+	test-api-iter		\
 	test-api-license	\
 	test-api-path-utils	\
 	test-api-personality	\
@@ -822,6 +874,14 @@ test_api_fileio_CPPFLAGS = $(api_test_cppflags)
 test_api_fragment_LDADD = $(api_test_ldadd)
 test_api_fragment_SOURCES = tests/api/test-fragment.c
 test_api_fragment_CPPFLAGS = $(api_test_cppflags)
+
+test_api_getopt_LDADD = $(api_test_ldadd)
+test_api_getopt_SOURCES = tests/api/test-getopt.c cli/getopt_long.c
+test_api_getopt_CPPFLAGS = $(api_test_cppflags) -I$(top_srcdir)/cli
+
+test_api_iter_LDADD = $(api_test_ldadd)
+test_api_iter_SOURCES = tests/api/test-iter.c
+test_api_iter_CPPFLAGS = $(api_test_cppflags)
 
 test_api_license_LDADD = $(api_test_ldadd)
 test_api_license_SOURCES = tests/api/test-license.c
@@ -886,6 +946,8 @@ check: pkgconf test-runner $(API_TEST_PROGS)
 	$(builddir)/test-api-dependency$(EXEEXT)
 	$(builddir)/test-api-fileio$(EXEEXT)
 	$(builddir)/test-api-fragment$(EXEEXT)
+	$(builddir)/test-api-getopt$(EXEEXT)
+	$(builddir)/test-api-iter$(EXEEXT)
 	$(builddir)/test-api-license$(EXEEXT)
 	$(builddir)/test-api-path-utils$(EXEEXT)
 	$(builddir)/test-api-personality$(EXEEXT)
@@ -897,6 +959,7 @@ check: pkgconf test-runner $(API_TEST_PROGS)
 	$(builddir)/test-api-version$(EXEEXT)
 	$(builddir)/test-runner$(EXEEXT) --test-fixtures=$(top_srcdir)/tests --tool-dir="$(PWD)" $(top_srcdir)/t/basic
 	$(builddir)/test-runner$(EXEEXT) --test-fixtures=$(top_srcdir)/tests --tool-dir="$(PWD)" $(top_srcdir)/t/cli
+	$(builddir)/test-runner$(EXEEXT) --test-fixtures=$(top_srcdir)/tests --tool-dir="$(PWD)" $(top_srcdir)/t/lexer
 	$(builddir)/test-runner$(EXEEXT) --test-fixtures=$(top_srcdir)/tests --tool-dir="$(PWD)" $(top_srcdir)/t/link-abi
 	$(builddir)/test-runner$(EXEEXT) --test-fixtures=$(top_srcdir)/tests --tool-dir="$(PWD)" $(top_srcdir)/t/ordering
 	$(builddir)/test-runner$(EXEEXT) --test-fixtures=$(top_srcdir)/tests --tool-dir="$(PWD)" $(top_srcdir)/t/parser
