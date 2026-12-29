@@ -1,6 +1,48 @@
 Changes from previous version of pkgconf
 ========================================
 
+Changes from 3.0.11 to 3.0.12:
+------------------------------
+
+* Correctness fixes:
+  - Keep linker options such as -Wl,-rpath with their arguments when
+    removing duplicate flags.  Previously, --libs could drop the second
+    -Wl,-rpath even when it specified a different directory.
+    See https://github.com/pkgconf/pkgconf/issues/646.
+  - In Cflags and Libs, single quotes and escaped dollar signs now
+    suppress variable expansion.  Expanding ${pcfiledir} inside double
+    quotes no longer leaves a stray backslash before each space in the
+    path.  See https://github.com/pkgconf/pkgconf/issues/647.
+  - pkgconf_argv_split() now preserves empty quoted arguments and skips
+    leading whitespace.
+  - Fix two error paths in spdxtool's JSON serializer.  An allocation
+    failure could leave a NULL entry in an array or cause a double free.
+    The double free fix is by Tuukka Pasanen.
+
+* Performance:
+  - Halve the size of the temporary buffer used to remove quotes from
+    variable values.  Patch by zengjianqi.
+
+* Build and portability fixes:
+  - Fix the Meson build on AIX by defining _ALL_SOURCE.
+  - Correct the application manifest so pkgconf starts on Windows XP.
+  The AIX and Windows fixes are by moi15moi.
+
+* Documentation:
+  - Document the characters allowed in package names and versions in pc(5).
+  - Document how repeated property keywords are handled in pc(5).
+    Patch by syokensyo.
+
+* Tests:
+  - Fix the test runner when the source or build directory contains spaces.
+    See https://github.com/pkgconf/pkgconf/issues/640.
+  - Add tests for shell quoting and variable expansion, and for the list
+    and getopt APIs.  The list and getopt tests are by Tuukka Pasanen.
+
+* pkg.m4 changes:
+  - When pkg-config is missing, PKG_CHECK_MODULES_STATIC no longer tries
+    to run --static as a command.  Patch by Antonin Décimo.
+
 Changes from 3.0.10 to 3.0.11:
 ------------------------------
 
