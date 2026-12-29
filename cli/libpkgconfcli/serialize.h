@@ -310,6 +310,9 @@ pkgconfcli_serialize_value_null(void)
 static inline pkgconfcli_serialize_value_t *
 pkgconfcli_serialize_value_object(pkgconfcli_serialize_object_list_t *object_list)
 {
+	if (!object_list)
+		return NULL;
+
 	pkgconfcli_serialize_value_t *value = calloc(1, sizeof(pkgconfcli_serialize_value_t));
 	if (!value)
 	{
@@ -337,6 +340,9 @@ pkgconfcli_serialize_value_object(pkgconfcli_serialize_object_list_t *object_lis
 static inline pkgconfcli_serialize_value_t *
 pkgconfcli_serialize_value_array(pkgconfcli_serialize_array_t *array)
 {
+	if (!array)
+		return NULL;
+
 	pkgconfcli_serialize_value_t *value = calloc(1, sizeof(pkgconfcli_serialize_value_t));
 	if (!value)
 	{
