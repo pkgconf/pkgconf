@@ -1,0 +1,5 @@
+Environment: PKG_CONFIG_DISABLE_FOO=1
+PackageSearchPath: lib1
+Query: foo
+WantedFlags: exists
+ExpectedExitCode: 1

@@ -673,6 +673,10 @@ option.
 If set, override and disable the
 .Fl -silence-errors
 option.
+.It Ev PKG_CONFIG_DISABLE_ Ns Aq Em MODULE_NAME
+If set, forcibly prevents the named module
+.Pq in screaming snake case
+from being detected.
 .It Ev PKG_CONFIG_DISABLE_UNINSTALLED
 If set, enables the same behaviour as the
 .Fl -no-uninstalled
@@ -752,7 +756,9 @@ Colon-separated list of
 files which are loaded before any other pkg-config files.
 These packages are given highest priority over any other
 .Xr pc 5
-files that would otherwise provide a given package.
+files that would otherwise provide a given package. This
+has higher precedence than
+.Ev PKG_CONFIG_DISABLE_ Ns Aq Em MODULE_NAME .
 .It Ev PKG_CONFIG_PURE_DEPGRAPH
 If set, enables the same behaviour as the
 .Fl -pure

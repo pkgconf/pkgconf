@@ -494,6 +494,34 @@ is_path_separator(char c)
 #endif
 }
 
+static inline bool
+is_pkg_disabled_by_env(const pkgconf_client_t *client, const char *pkg_id)
+{
+	pkgconf_buffer_t env_var = PKGCONF_BUFFER_INITIALIZER;
+	bool result;
+	char *c;
+
+	if (!pkgconf_buffer_join(&env_var, '_', "PKG_CONFIG_DISABLE", pkg_id, NULL))
+	{
+		pkgconf_buffer_finalize(&env_var);
+		return false;
+	}
+
+	for (c = env_var.base; *c != '\0'; c++)
+	{
+		*c = (char) toupper((unsigned char) *c);
+
+		if (!isalnum((unsigned char) *c))
+			*c = '_';
+	}
+
+	result = pkgconf_client_getenv(client, pkgconf_buffer_str(&env_var)) != NULL;
+
+	pkgconf_buffer_finalize(&env_var);
+
+	return result;
+}
+
 static inline const char *
 lookup_val_from_env(const pkgconf_client_t *client, const char *pkg_id, const char *keyword)
 {
@@ -832,6 +860,15 @@ pkgconf_pkg_new_from_path(pkgconf_client_t *client, const char *filename, unsign
 		idptr = strrchr(pkg->id, '-');
 		if (idptr)
 			*idptr = '\0';
+	}
+
+	if (is_pkg_disabled_by_env(client, pkg->id))
+	{
+		PKGCONF_TRACE(client, "%s is disabled by the environment", pkg->id);
+		fclose(f);
+		pkg_free_lists(pkg);
+		pkg_free_object(pkg);
+		return NULL;
 	}
 
 	pkgconf_parser_parse(f, pkg, pkg_parser_funcs, pkg_warn_func, pkg->filename);
@@ -1199,6 +1236,12 @@ pkg_find(pkgconf_client_t *client, const char *name, bool allow_path)
 	{
 		PKGCONF_TRACE(client, "%s is preloaded", name);
 		return pkg;
+	}
+
+	if (is_pkg_disabled_by_env(client, name))
+	{
+		PKGCONF_TRACE(client, "%s is disabled by the environment", name);
+		return NULL;
 	}
 
 	PKGCONF_FOREACH_LIST_ENTRY(client->dir_list.head, n)

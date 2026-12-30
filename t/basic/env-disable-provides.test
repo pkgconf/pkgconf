@@ -1,0 +1,5 @@
+Environment: PKG_CONFIG_DISABLE_PROVIDES=1
+PackageSearchPath: lib1
+Query: provides-test-bar
+WantedFlags: exists
+ExpectedExitCode: 1
