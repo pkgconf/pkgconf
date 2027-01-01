@@ -1,0 +1,131 @@
+name: cmake tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  cmake-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.os == 'windows-latest' && 'msys2 {0}' || 'bash' }}
+    steps:
+      # Without this, the CMake.CheckSourceTree test fail.
+      - name: Disable line ending conversion (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Checkout pkgconf
+        uses: actions/checkout@v7
+        with:
+          path: pkgconf
+
+      - name: Checkout cmake
+        uses: actions/checkout@v7
+        with:
+          repository: Kitware/CMake
+          path: cmake
+
+      - name: Install build tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential elfutils meson ninja-build
+
+      - name: Install MSYS2
+        uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: MINGW64
+          install: >-
+            base-devel
+            git
+            mingw-w64-x86_64-meson
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-toolchain
+
+      - name: Configure pkgconf
+        working-directory: pkgconf
+        run: |
+          pkg_config_path="$(pkg-config --variable=pc_path pkg-config)"
+          pc_system_libdirs="$(pkg-config --variable=pc_system_libdirs pkg-config)"
+          pc_system_includedirs="$(pkg-config --variable=pc_system_includedirs pkg-config)"
+
+          # on MSYS2, /mingw64 is already on PATH, so there's no need for a
+          # separate user prefix like on Linux
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            prefix=/mingw64
+          else
+            prefix="$HOME/.local"
+          fi
+
+          meson setup _build --prefix="$prefix" --libdir=lib \
+              -Dwith-pkg-config-dir="$pkg_config_path" -Dwith-system-libdir="$pc_system_libdirs" \
+              -Dwith-system-includedir="$pc_system_includedirs"
+
+      # use dpkg directly so that we do not remove glib-2.0 module with pkg-config
+      - name: Uninstall preinstalled pkgconf (Linux)
+        if: runner.os == 'Linux'
+        run: sudo dpkg --remove --force-depends pkg-config pkgconf pkgconf-bin
+
+      # skip dependency checks so we do not remove the mingw-w64-x86_64-glib2 package
+      - name: Uninstall preinstalled pkgconf (Windows)
+        if: runner.os == 'Windows'
+        run: pacman -Rdd --noconfirm mingw-w64-x86_64-pkgconf
+
+      - name: Verify preinstalled pkgconf is uninstalled
+        run: |
+          found=0
+          for name in pkg-config pkgconf; do
+            path="$(command -v "$name" 2>/dev/null || true)"
+            if [ -n "$path" ]; then
+              echo "$name is still installed at: $path" >&2
+              ls -la "$path" >&2 || true
+              found=1
+            fi
+          done
+          if [ "$found" -eq 1 ]; then
+            exit 1
+          fi
+
+      - name: Install pkgconf
+        working-directory: pkgconf
+        run: meson install -C _build
+
+      - name: Add pkgconf to PATH (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$HOME/.local/lib:$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
+
+      - name: Symlink pkg-config to pkgconf
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp "/mingw64/bin/pkgconf.exe" "/mingw64/bin/pkg-config.exe"
+          else
+            ln -s "$HOME/.local/bin/pkgconf" "$HOME/.local/bin/pkg-config"
+          fi
+
+      - name: Print pkgconf environment
+        run: pkg-config --dump-personality
+
+      - name: Bootstrap cmake
+        working-directory: cmake
+        run: |
+          mkdir build
+          cd build
+          ../bootstrap --parallel="$(nproc)"
+
+      - name: Build cmake
+        working-directory: cmake/build
+        run: make -j "$(nproc)"
+
+      - name: Run cmake tests
+        working-directory: cmake/build
+        run: ./bin/ctest -j "$(nproc)" --output-on-failure
