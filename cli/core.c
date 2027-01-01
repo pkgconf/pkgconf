@@ -1054,6 +1054,7 @@ pkgconf_cli_run(pkgconf_cli_state_t *state, int argc, char *argv[], int last_arg
 
 	int ret = EXIT_SUCCESS;
 	unsigned int want_client_flags = PKGCONF_PKG_PKGF_NONE;
+	char* poisoned_env = NULL;
 	const char *builddir;
 	const char *sysroot_dir;
 	pkgconf_list_t pkgq = PKGCONF_LIST_INITIALIZER;
@@ -1080,6 +1081,26 @@ pkgconf_cli_run(pkgconf_cli_state_t *state, int argc, char *argv[], int last_arg
 	if ((state->want_flags & PKG_MSVC_SYNTAX) == PKG_MSVC_SYNTAX)
 		state->want_render_ops = msvc_renderer_get();
 #endif
+
+	const char *c_poisoned_env = pkgconf_client_getenv(&state->pkg_client, "PKG_CONFIG_POISON");
+	if (c_poisoned_env != NULL)
+	{
+		poisoned_env = strdup(c_poisoned_env);
+		char *pei = poisoned_env, *pep;
+		if (poisoned_env != NULL)
+		{
+			while ((pep = strtok(pei, " \n\r\t")) != NULL)
+			{
+				pkgconf_dependency_t *poisoned = pkgconf_dependency_add(&state->pkg_client, &state->poisoned, pep, NULL, PKGCONF_CMP_ANY, PKGCONF_PKG_PROPF_VIRTUAL);
+				if (poisoned == NULL || (poisoned->why = strdup("poison")) == NULL) {
+					ret = EXIT_FAILURE;
+					goto out;
+				}
+				pei = NULL;
+			}
+		}
+	}
+	world.conflicts = state->poisoned;
 
 	if (pkgconf_client_getenv(&state->pkg_client, "PKG_CONFIG_FDO_SYSROOT_RULES"))
 		want_client_flags |= PKGCONF_PKG_PKGF_FDO_SYSROOT_RULES;
@@ -1477,6 +1498,7 @@ pkgconf_cli_run(pkgconf_cli_state_t *state, int argc, char *argv[], int last_arg
 	}
 
 out:
+	free(poisoned_env);
 	pkgconf_solution_free(&state->pkg_client, &world);
 	pkgconf_queue_free(&pkgq);
 	pkgconf_cli_state_reset(state);
@@ -1487,6 +1509,7 @@ out:
 void
 pkgconf_cli_state_reset(pkgconf_cli_state_t *state)
 {
+	pkgconf_dependency_free(&state->poisoned);
 	pkgconf_cross_personality_deinit((void *) state->pkg_client.personality);
 	pkgconf_client_deinit(&state->pkg_client);
 

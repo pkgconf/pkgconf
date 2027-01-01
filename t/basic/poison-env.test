@@ -1,0 +1,7 @@
+Environment: PKG_CONFIG_POISON="poison1 foo poison2"
+PackageSearchPath: lib1
+Query: foo
+WantedFlags: exists
+ExpectedExitCode: 1
+MatchStderr: partial
+ExpectedStderr: 'foo' conflicts with 'poison' due to satisfying conflict rule 'foo (any)'

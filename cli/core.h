@@ -75,6 +75,7 @@
 typedef struct {
 	pkgconf_client_t pkg_client;
 	pkgconf_fragment_render_ops_t *want_render_ops;
+	pkgconf_list_t poisoned;
 
 	uint64_t want_flags;
 	int verbosity;
