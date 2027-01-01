@@ -192,6 +192,7 @@ usage(void)
 	printf("  --env-only                        look only for package entries in PKG_CONFIG_PATH\n");
 	printf("  --ignore-conflicts                ignore 'conflicts' rules in modules\n");
 	printf("  --validate                        validate specific .pc files for correctness\n");
+	printf("  --poison                          forcibly prevent a module from being detected\n");
 
 	printf("\nquerying specific pkg-config database fields:\n\n");
 
@@ -257,6 +258,7 @@ main(int argc, char *argv[])
 
 	int ret;
 	pkgconf_cli_state_t state = {
+		.poisoned = PKGCONF_LIST_INITIALIZER,
 		.want_flags = 0,
 		.maximum_traverse_depth = 256,
 	};
@@ -359,6 +361,7 @@ main(int argc, char *argv[])
 #ifndef PKGCONF_LITE
 		{ "print-digraph-query-nodes", no_argument, &state.want_flags, PKG_PRINT_DIGRAPH_QUERY_NODES },
 #endif
+		{ "poison", required_argument, NULL, 56 },
 		{ NULL, 0, NULL, 0 }
 	};
 
@@ -423,6 +426,14 @@ main(int argc, char *argv[])
 		case 55:
 			state.verbosity++;
 			break;
+		case 56: {
+			pkgconf_dependency_t *poisoned = pkgconf_dependency_add(&state.pkg_client, &state.poisoned, pkgconfcli_optarg, NULL, PKGCONF_CMP_ANY, PKGCONF_PKG_PROPF_VIRTUAL);
+			if (poisoned == NULL || (poisoned->why = strdup("poison")) == NULL) {
+				ret = EXIT_FAILURE;
+				goto out;
+			}
+			break;
+		}
 		case '?':
 		case ':':
 			ret = EXIT_FAILURE;

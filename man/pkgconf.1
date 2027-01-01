@@ -467,6 +467,10 @@ given on the command line, let the dependency resolver find the
 file describing that module, print the absolute pathname of that file
 to standard output, and exit immediately,
 ignoring most other options and all other arguments.
+.It Fl -poison Ns = Ns Ar module
+Forcibly disable the given
+.Ar module ,
+even if it is present. This may be given multiple times.
 .It Fl -prefix-variable Ns = Ns Ar variable
 Sets the
 .Sq prefix
@@ -715,6 +719,12 @@ to the file with the name stored in this variable.
 For more details, see the
 .Fl -log-file
 command line option, which overrides this variable.
+.It Ev PKG_CONFIG_POISON
+A whitespace-separated list of modules to forcibly disable,
+even if they are present. This variable has the same effect
+as the
+.Fl -poison
+option.
 .It Ev PKG_CONFIG_MAXIMUM_TRAVERSE_DEPTH
 Impose a limit on the allowed depth in the dependency graph.
 Set this variable to \-1 to allow unlimited traversal.
